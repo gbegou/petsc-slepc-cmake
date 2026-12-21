@@ -1,0 +1,150 @@
+Building an install
+===================
+
+PETSc's configure has dozens of options (scalars, precision, MPI, BLAS, the packages it
+downloads). It takes half an hour with MUMPS and ScaLAPACK, and it needs the network for the
+downloads. The projects that use PETSc therefore share a PETSc built once per toolchain, with
+options set and checked once, into a shared directory. Every build, every CI pipeline and every
+modulefile of these projects reuses that install, which has three benefits:
+
+* the same PETSc runs everywhere, so a result does not depend on the pipeline that built it;
+* the long build and its network access happen once, on a node where they work;
+* the BLAS is chosen and measured once (:doc:`blas`), instead of being left to what CMake finds
+  on each machine.
+
+Build script
+------------
+
+``tools/build_petsc_slepc.sh`` builds and installs PETSc and SLEPc from ``external/petsc`` and
+``external/slepc`` with this repository's CMake project (:doc:`cmake`), and builds nothing else.
+It runs from any directory.
+
+.. code-block:: bash
+
+   tools/build_petsc_slepc.sh --help
+   tools/build_petsc_slepc.sh --blas mkl -n          # dry run: the settings and commands
+   tools/build_petsc_slepc.sh --blas mkl             # asks for the directory (Enter: default)
+   tools/build_petsc_slepc.sh --blas openblas -y     # the default directory, no question
+
+It takes about 30 minutes: run it on a compute node. In order, it asks for the install
+directory, loads the modules, fetches the submodules (``git submodule update --init --checkout
+--depth 1``), configures from scratch (``cmake --fresh``, because ``BLA_VENDOR`` and the BLAS
+found are only read at a first configure), stops if CMake did not find the library that was
+asked for, builds and installs PETSc then SLEPc, and prints the BLAS and ScaLAPACK that the
+install links. It stops too if petsc4py or slepc4py is missing from ``<prefix>/lib``. Any
+``PETSC_DIR``, ``PETSC_ARCH`` and ``SLEPC_DIR`` of the environment are unset first: CMake would
+take that PETSc and build nothing.
+
+Options
+~~~~~~~
+
+``--blas mkl|openblas`` (required)
+   The BLAS and LAPACK, and the ScaLAPACK. With ``mkl``: MKL's gfortran layer
+   (``mkl_gf_lp64``) with MKL's ScaLAPACK and BLACS for Open MPI. With ``openblas``: the
+   OpenBLAS that CMake finds, with a ScaLAPACK downloaded. :doc:`blas` explains the choice.
+``--threads`` (the default), ``--no-threads``
+   Threaded: PETSc and MUMPS with OpenMP (``--with-openmp``), on MKL's threaded layer
+   (``mkl_gnu_thread``, with ``--blas mkl``) or on a threaded OpenBLAS (with ``--blas
+   openblas``, the OpenBLAS that CMake finds must be its OpenMP or pthreads build). The default
+   prefix and build directory get ``-threads``. Sequential: ``mkl_sequential`` (or the OpenBLAS
+   found), no OpenMP. A threaded install runs one thread per rank as well as a sequential one
+   when the thread variables are 1 (:doc:`threads`).
+``--prefix DIR``
+   The install directory. Without it, the script asks (Enter takes the default
+   ``INSTALL_ROOT/SOCLE_NAME-<variant>``, with ``<variant>`` the BLAS, followed by ``-threads``
+   when threaded). A relative directory is taken from where the script was started. An
+   existing PETSc there is overwritten, and the script says so.
+``--install-root DIR``
+   The parent of the default prefix. Default:
+   ``/tmp_user/$ONERA_CLUSTERNAME/$USER/Public/INSTALL/petsc-3.25-complex`` on an ONERA
+   cluster (``ONERA_CLUSTERNAME`` set), ``$HOME/Public/INSTALL/petsc-3.25-complex`` elsewhere.
+``--socle-name NAME``
+   The name of the toolchain in the default prefix (``socle7``).
+``--socle-module MOD``, ``--cmake-module MOD``
+   The toolchain module (default ``socle-cfd/7.0-gnu850-ompi502``) and the CMake module
+   (default ``cmake/3.29.3``). The script runs ``module purge`` first, then loads them.
+``--mkl-modules "M..."``
+   The modules that set ``MKLROOT``, loaded with ``--blas mkl`` (default: ``intel/25.1.0-src/tbb
+   intel/25.1.0-src/compiler-rt intel/25.1.0-src/mkl/2025.1``).
+``--no-modules``
+   Loads no module: the environment is already set (``MKLROOT`` for ``--blas mkl``).
+``--build-dir DIR``
+   The CMake build directory (default ``build-petsc-<variant>`` in the checkout).
+``--packages-dir DIR``
+   METIS and ParMETIS from archives downloaded by hand (next section).
+``-j N``, ``--jobs N``
+   Parallel jobs of PETSc's and SLEPc's builds (default 16).
+``-y``, ``--yes``
+   Asks nothing: the default install directory without ``--prefix``. An input that is not a
+   terminal (a batch job, CI) does the same.
+``-n``, ``--dry-run``
+   Prints the settings and the commands, runs nothing.
+
+The logs are ``configure-<variant>.log`` and ``build-<variant>.log``, in the directory where the
+script was started. PETSc's own configure log is ``<build-dir>/petsc-src/configure.log``.
+
+METIS, ParMETIS and a proxy
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+METIS and ParMETIS are always built: they give MUMPS a nested-dissection ordering, which keeps
+the factors of large meshes smaller than MUMPS's own orderings do (:doc:`mumps`). PETSc's
+configure downloads them from bitbucket.org. Where a proxy blocks bitbucket.org, download the
+archives elsewhere and give their directory:
+
+.. code-block:: bash
+
+   wget https://bitbucket.org/petsc/pkg-metis/get/v5.1.0-p12.tar.gz
+   wget https://bitbucket.org/petsc/pkg-parmetis/get/v4.0.3-p9.tar.gz
+   # optional, PT-Scotch:
+   wget https://gitlab.inria.fr/scotch/scotch/-/archive/v7.0.11/scotch-v7.0.11.tar.gz
+
+   tools/build_petsc_slepc.sh --blas mkl --packages-dir <dir>
+
+These are the versions that PETSc 3.25 asks for: METIS v5.1.0-p12, ParMETIS v4.0.3-p9 and
+PT-Scotch v7.0.11. The script also takes the names that bitbucket gives a download by commit
+(``petsc-pkg-metis-<commit>.tar.gz``, ``petsc-pkg-parmetis-<commit>.tar.gz``) and any
+``scotch-*.tar.gz``. The configuration stops with the missing name and its URL when METIS or
+ParMETIS is not in the directory; PT-Scotch is optional, and built only when its archive is
+there. MUMPS (mumps-solver.org or web.cels.anl.gov) and ScaLAPACK (github.com) are still
+downloaded. Without network access on the build node, PETSc takes any downloaded archive the
+same way: :ref:`cmake-downloads` lists the CMake side.
+
+Checking an install
+-------------------
+
+The install holds the libraries, the headers and, in ``<prefix>/lib``, petsc4py and slepc4py.
+
+.. code-block:: bash
+
+   P=<prefix>
+   grep -E "^(BLASLAPACK_LIB|SCALAPACK_LIB) " $P/lib/petsc/conf/petscvariables
+   ldd $P/lib/libpetsc.so | grep -iE "mkl|openblas|scalapack"
+   PYTHONPATH=$P/lib python3 -c "from petsc4py import PETSc; from slepc4py import SLEPc; print(PETSc.Sys.getVersion(), PETSc.ScalarType)"
+   # (3, 25, ...) <class 'numpy.complex128'>
+
+Using an install
+----------------
+
+A project finds an install through four variables:
+
+.. code-block:: bash
+
+   export PETSC_DIR=$P PETSC_ARCH= SLEPC_DIR=$P PYTHONPATH=$P/lib:$PYTHONPATH
+
+* ``PETSC_DIR`` and ``SLEPC_DIR`` are the install prefix, which a project's CMake reads
+  (:doc:`cmake` describes ``cmake/FindPETSc.cmake`` and ``cmake/FindSLEPc.cmake``);
+* ``PETSC_ARCH`` is empty: an install made with ``--prefix`` has no architecture directory, and
+  a value left from another PETSc would send CMake elsewhere;
+* ``PYTHONPATH`` holds ``<prefix>/lib``, where petsc4py and slepc4py are. At run time the
+  libraries must also be on ``LD_LIBRARY_PATH``, unless the project's own install records them,
+  and ``PKG_CONFIG_PATH`` can hold ``<prefix>/lib/pkgconfig``.
+
+With an MKL install, the MKL modules (or ``MKLROOT``) must be loaded at run time too: MUMPS
+needs MKL's libraries.
+
+New install
+-----------
+
+A PETSc install records its prefix and cannot be moved. A new PETSc (a moved submodule),
+another toolchain or another BLAS needs a new install: build it in a new directory with the
+script, check it, then point the projects at it. The former install stays usable until then.

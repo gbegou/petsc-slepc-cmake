@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 370" role="img" aria-label="The thread variables and the libraries that read them. MUMPS and PETSc, built with OpenMP, read OMP_NUM_THREADS. MKL's threaded layer reads MKL_NUM_THREADS, or OMP_NUM_THREADS when it is unset. OpenBLAS reads OPENBLAS_NUM_THREADS, or OMP_NUM_THREADS when it is unset. A sequential BLAS reads none. Set all three to the same value T." font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#52514e"/></marker>
+</defs>
+<text x="20" y="26" font-size="14" fill="#0b0b0b" font-weight="bold">Which library reads which variable</text>
+<rect x="20" y="60" width="260" height="50" fill="#e8f5e9" stroke="#2e7d32" rx="6" stroke-width="1.5"/>
+<text x="150" y="91" font-size="14" fill="#2e7d32" text-anchor="middle" font-weight="bold">OMP_NUM_THREADS</text>
+<rect x="20" y="150" width="260" height="50" fill="#e8f5e9" stroke="#2e7d32" rx="6" stroke-width="1.5"/>
+<text x="150" y="181" font-size="14" fill="#2e7d32" text-anchor="middle" font-weight="bold">MKL_NUM_THREADS</text>
+<rect x="20" y="240" width="260" height="50" fill="#e8f5e9" stroke="#2e7d32" rx="6" stroke-width="1.5"/>
+<text x="150" y="271" font-size="14" fill="#2e7d32" text-anchor="middle" font-weight="bold">OPENBLAS_NUM_THREADS</text>
+<rect x="560" y="60" width="400" height="50" fill="#eaf2fc" stroke="#2a78d6" rx="6" stroke-width="1.5"/>
+<text x="574" y="81" font-size="13" fill="#2a78d6" font-weight="bold">MUMPS and PETSc, built with OpenMP</text>
+<text x="574" y="99" font-size="11" fill="#52514e">reads OMP_NUM_THREADS</text>
+<rect x="560" y="150" width="400" height="50" fill="#eaf2fc" stroke="#2a78d6" rx="6" stroke-width="1.5"/>
+<text x="574" y="171" font-size="13" fill="#2a78d6" font-weight="bold">MKL, threaded layer (mkl_gnu_thread)</text>
+<text x="574" y="189" font-size="11" fill="#52514e">reads MKL_NUM_THREADS, else OMP_NUM_THREADS</text>
+<rect x="560" y="240" width="400" height="50" fill="#eaf2fc" stroke="#2a78d6" rx="6" stroke-width="1.5"/>
+<text x="574" y="261" font-size="13" fill="#2a78d6" font-weight="bold">OpenBLAS</text>
+<text x="574" y="279" font-size="11" fill="#52514e">reads OPENBLAS_NUM_THREADS, else OMP_NUM_THREADS</text>
+<line x1="282" y1="85" x2="556" y2="85" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="282" y1="175" x2="556" y2="175" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="282" y1="265" x2="556" y2="265" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="282" y1="98" x2="556" y2="162" stroke="#52514e" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<line x1="282" y1="98" x2="556" y2="252" stroke="#52514e" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<line x1="600" y1="20" x2="640" y2="20" stroke="#52514e" stroke-width="1.5"/>
+<text x="646" y="24" font-size="11" fill="#52514e">read first</text>
+<line x1="730" y1="20" x2="770" y2="20" stroke="#52514e" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="776" y="24" font-size="11" fill="#52514e">read when the first is unset</text>
+<text x="20" y="322" font-size="12" fill="#52514e">A sequential BLAS (mkl_sequential, the reference BLAS) reads none: one thread whatever they say.</text>
+<text x="20" y="342" font-size="12" fill="#0b0b0b">Unset, a threaded BLAS starts one thread per core the rank may use. So set all three to the same T:</text>
+<text x="20" y="360" font-size="12" fill="#0b0b0b">whichever BLAS the job loaded, it and MUMPS then start T threads per rank.</text>
+</svg>

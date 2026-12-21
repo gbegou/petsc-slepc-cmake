@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 360" role="img" aria-label="From a Slurm allocation to mpirun's layout: the job asks for 2 nodes, 24 tasks and 4 CPUs per task; Slurm sets SLURM_NTASKS=24 and SLURM_CPUS_PER_TASK=4; mpirun starts 24 ranks, gives each 4 cores and binds it to them, and sets the thread variables to 4 on every rank: 12 ranks of 4 threads on each 48-core node." font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#52514e"/></marker>
+</defs>
+<text x="20" y="26" font-size="14" fill="#0b0b0b" font-weight="bold">A Slurm allocation, then mpirun</text>
+<rect x="20" y="44" width="300" height="120" fill="#e8f5e9" stroke="#2e7d32" rx="6" stroke-width="1.5"/>
+<text x="32" y="68" font-size="14" fill="#2e7d32" font-weight="bold">The job script</text>
+<text x="32" y="92" font-size="12" fill="#0b0b0b" font-family="DejaVu Sans Mono, monospace">#SBATCH --nodes=2</text>
+<text x="32" y="111" font-size="12" fill="#0b0b0b" font-family="DejaVu Sans Mono, monospace">#SBATCH --ntasks=24</text>
+<text x="32" y="130" font-size="12" fill="#0b0b0b" font-family="DejaVu Sans Mono, monospace">#SBATCH --cpus-per-task=4</text>
+<rect x="340" y="44" width="300" height="120" fill="#f3f3f1" stroke="#52514e" rx="6" stroke-width="1.5"/>
+<text x="352" y="68" font-size="14" fill="#52514e" font-weight="bold">Slurm sets</text>
+<text x="352" y="92" font-size="12" fill="#0b0b0b" font-family="DejaVu Sans Mono, monospace">SLURM_NTASKS=24</text>
+<text x="352" y="111" font-size="12" fill="#0b0b0b" font-family="DejaVu Sans Mono, monospace">SLURM_CPUS_PER_TASK=4</text>
+<text x="352" y="130" font-size="12" fill="#0b0b0b" font-family="DejaVu Sans Mono, monospace">(12 tasks on each node)</text>
+<rect x="660" y="44" width="300" height="120" fill="#eaf2fc" stroke="#2a78d6" rx="6" stroke-width="1.5"/>
+<text x="672" y="68" font-size="14" fill="#2a78d6" font-weight="bold">mpirun</text>
+<text x="672" y="92" font-size="12" fill="#0b0b0b" font-family="DejaVu Sans Mono, monospace">-np $SLURM_NTASKS</text>
+<text x="672" y="111" font-size="12" fill="#0b0b0b" font-family="DejaVu Sans Mono, monospace">--map-by slot:PE=$SLURM_CPUS_PER_TASK</text>
+<text x="672" y="130" font-size="12" fill="#0b0b0b" font-family="DejaVu Sans Mono, monospace">--bind-to core</text>
+<text x="672" y="149" font-size="12" fill="#0b0b0b" font-family="DejaVu Sans Mono, monospace">-x the thread variables (= 4)</text>
+<line x1="322" y1="104" x2="338" y2="104" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="642" y1="104" x2="658" y2="104" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="20" y="200" font-size="12" fill="#52514e">node 0: 12 ranks x 4 cores = 48</text>
+<rect x="20" y="212" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="39" y="212" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="58" y="212" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="77" y="212" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="18" y="210" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="57" y="242" font-size="10" fill="#0b0b0b" text-anchor="middle">r0</text>
+<rect x="96" y="212" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="115" y="212" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="134" y="212" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="153" y="212" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="94" y="210" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="133" y="242" font-size="10" fill="#0b0b0b" text-anchor="middle">r1</text>
+<rect x="172" y="212" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="191" y="212" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="210" y="212" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="229" y="212" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="170" y="210" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="209" y="242" font-size="10" fill="#0b0b0b" text-anchor="middle">r2</text>
+<rect x="248" y="212" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="267" y="212" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="286" y="212" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="305" y="212" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="246" y="210" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="285" y="242" font-size="10" fill="#0b0b0b" text-anchor="middle">r3</text>
+<rect x="324" y="212" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="343" y="212" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="362" y="212" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="381" y="212" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="322" y="210" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="361" y="242" font-size="10" fill="#0b0b0b" text-anchor="middle">r4</text>
+<rect x="400" y="212" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="419" y="212" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="438" y="212" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="457" y="212" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="398" y="210" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="437" y="242" font-size="10" fill="#0b0b0b" text-anchor="middle">r5</text>
+<rect x="20" y="252" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="39" y="252" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="58" y="252" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="77" y="252" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="18" y="250" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="57" y="282" font-size="10" fill="#0b0b0b" text-anchor="middle">r6</text>
+<rect x="96" y="252" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="115" y="252" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="134" y="252" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="153" y="252" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="94" y="250" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="133" y="282" font-size="10" fill="#0b0b0b" text-anchor="middle">r7</text>
+<rect x="172" y="252" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="191" y="252" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="210" y="252" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="229" y="252" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="170" y="250" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="209" y="282" font-size="10" fill="#0b0b0b" text-anchor="middle">r8</text>
+<rect x="248" y="252" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="267" y="252" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="286" y="252" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="305" y="252" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="246" y="250" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="285" y="282" font-size="10" fill="#0b0b0b" text-anchor="middle">r9</text>
+<rect x="324" y="252" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="343" y="252" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="362" y="252" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="381" y="252" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="322" y="250" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="361" y="282" font-size="10" fill="#0b0b0b" text-anchor="middle">r10</text>
+<rect x="400" y="252" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="419" y="252" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="438" y="252" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="457" y="252" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="398" y="250" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="437" y="282" font-size="10" fill="#0b0b0b" text-anchor="middle">r11</text>
+<text x="500" y="200" font-size="12" fill="#52514e">node 1: 12 ranks x 4 cores = 48</text>
+<rect x="500" y="212" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="519" y="212" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="538" y="212" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="557" y="212" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="498" y="210" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="537" y="242" font-size="10" fill="#0b0b0b" text-anchor="middle">r12</text>
+<rect x="576" y="212" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="595" y="212" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="614" y="212" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="633" y="212" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="574" y="210" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="613" y="242" font-size="10" fill="#0b0b0b" text-anchor="middle">r13</text>
+<rect x="652" y="212" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="671" y="212" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="690" y="212" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="709" y="212" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="650" y="210" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="689" y="242" font-size="10" fill="#0b0b0b" text-anchor="middle">r14</text>
+<rect x="728" y="212" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="747" y="212" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="766" y="212" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="785" y="212" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="726" y="210" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="765" y="242" font-size="10" fill="#0b0b0b" text-anchor="middle">r15</text>
+<rect x="804" y="212" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="823" y="212" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="842" y="212" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="861" y="212" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="802" y="210" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="841" y="242" font-size="10" fill="#0b0b0b" text-anchor="middle">r16</text>
+<rect x="880" y="212" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="899" y="212" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="918" y="212" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="937" y="212" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="878" y="210" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="917" y="242" font-size="10" fill="#0b0b0b" text-anchor="middle">r17</text>
+<rect x="500" y="252" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="519" y="252" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="538" y="252" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="557" y="252" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="498" y="250" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="537" y="282" font-size="10" fill="#0b0b0b" text-anchor="middle">r18</text>
+<rect x="576" y="252" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="595" y="252" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="614" y="252" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="633" y="252" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="574" y="250" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="613" y="282" font-size="10" fill="#0b0b0b" text-anchor="middle">r19</text>
+<rect x="652" y="252" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="671" y="252" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="690" y="252" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="709" y="252" width="17" height="17" fill="#eaf2fc" stroke="#52514e"/>
+<rect x="650" y="250" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="689" y="282" font-size="10" fill="#0b0b0b" text-anchor="middle">r20</text>
+<rect x="728" y="252" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="747" y="252" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="766" y="252" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="785" y="252" width="17" height="17" fill="#f3f3f1" stroke="#52514e"/>
+<rect x="726" y="250" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="765" y="282" font-size="10" fill="#0b0b0b" text-anchor="middle">r21</text>
+<rect x="804" y="252" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="823" y="252" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="842" y="252" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="861" y="252" width="17" height="17" fill="#e8f5e9" stroke="#52514e"/>
+<rect x="802" y="250" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="841" y="282" font-size="10" fill="#0b0b0b" text-anchor="middle">r22</text>
+<rect x="880" y="252" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="899" y="252" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="918" y="252" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="937" y="252" width="17" height="17" fill="#fdf6e3" stroke="#52514e"/>
+<rect x="878" y="250" width="78" height="21" fill="none" stroke="#0b0b0b" stroke-width="1.2"/>
+<text x="917" y="282" font-size="10" fill="#0b0b0b" text-anchor="middle">r23</text>
+<text x="20" y="320" font-size="12" fill="#0b0b0b">--cpus-per-task=1 (and --ntasks=96): one rank per core, one thread each, with the same mpirun line.</text>
+<text x="20" y="340" font-size="12" fill="#52514e">Slurm's numbers say it all: the job script changes, the mpirun line does not.</text>
+</svg>
