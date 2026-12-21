@@ -105,6 +105,12 @@ if [ -n "$MATRIX" ]; then
     [ -f "$MATRIX" ] || die "no matrix file $MATRIX"
     case "$MATRIX" in /*) ;; *) MATRIX=$PWD/$MATRIX ;; esac
 fi
+# The default install root came from the environment: said, so that the variable is not forgotten
+if [ -z "$OPENBLAS_PREFIX" ] || [ -z "$MKL_PREFIX" ]; then
+    if [ -n "${PETSC_SLEPC_INSTALL_ROOT:-}" ] && [ "$INSTALL_ROOT" = "$PETSC_SLEPC_INSTALL_ROOT" ]; then
+        echo "note: install root from the environment variable PETSC_SLEPC_INSTALL_ROOT=$PETSC_SLEPC_INSTALL_ROOT" >&2
+    fi
+fi
 OPENBLAS_PREFIX=${OPENBLAS_PREFIX:-$INSTALL_ROOT/$SOCLE_NAME-openblas}
 MKL_PREFIX=${MKL_PREFIX:-$INSTALL_ROOT/$SOCLE_NAME-mkl}
 case "$OUT" in /*) ;; *) OUT=$PWD/$OUT ;; esac

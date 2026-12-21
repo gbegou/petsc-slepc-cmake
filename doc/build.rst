@@ -58,6 +58,8 @@ Options
    The parent of the default prefix. Default:
    ``$PETSC_SLEPC_INSTALL_ROOT`` when that variable is set (a scratch or shared filesystem
    where the home directory is small), else ``$HOME/Public/INSTALL/petsc-3.25-complex``.
+   When the default comes from ``PETSC_SLEPC_INSTALL_ROOT``, the script says so, so that a
+   variable set in a profile is not forgotten.
 ``--socle-name NAME``
    The name of the toolchain in the default prefix (``socle7``).
 ``--socle-module MOD``, ``--cmake-module MOD``

@@ -81,6 +81,12 @@ Then, to use the install (a project's CMake, a CI, the modulefiles):
 EOF
 }
 
+# The default install root came from the environment: said, so that the variable is not forgotten
+root_note() {
+    if [ -n "${PETSC_SLEPC_INSTALL_ROOT:-}" ] && [ "$INSTALL_ROOT" = "$PETSC_SLEPC_INSTALL_ROOT" ]; then
+        echo "note: install root from the environment variable PETSC_SLEPC_INSTALL_ROOT=$PETSC_SLEPC_INSTALL_ROOT" >&2
+    fi
+}
 die() { echo "$(basename "$0"): $*" >&2; exit 1; }
 
 # ---- arguments ---------------------------------------------------------------------------
@@ -136,6 +142,7 @@ cd "$ROOT"
 variant=$BLAS
 [ "$THREADS" = 1 ] && variant=$BLAS-threads
 if [ -z "$PREFIX" ]; then
+    root_note
     PREFIX=$INSTALL_ROOT/$SOCLE_NAME-$variant
     if [ "$ASK" = 1 ] && [ -t 0 ]; then
         # -e: tab completion for paths, -r: backslashes as typed
