@@ -92,7 +92,7 @@ macro(petsc_slepc_build)
   # MPI: the one of the mpicc on the PATH (the loaded MPI module). FindMPI looks for mpiexec in
   # MPI_HOME, $MPI_HOME and $I_MPI_ROOT before the PATH, then takes the wrappers next to it: with
   # an Intel MPI module also loaded, it picks Intel MPI even when another MPI comes first on the
-  # PATH (juno). MPI_HOME pinned to the prefix of that mpicc keeps the wrappers, the libraries and
+  # PATH. MPI_HOME pinned to the prefix of that mpicc keeps the wrappers, the libraries and
   # mpiexec from one MPI; a given MPI_HOME, MPI_<lang>_COMPILER or MPIEXEC_EXECUTABLE wins.
   if(NOT MPI_HOME AND NOT MPI_C_COMPILER AND NOT MPI_Fortran_COMPILER AND NOT MPIEXEC_EXECUTABLE)
     find_program(_petsc_slepc_mpicc NAMES mpicc NO_CACHE
@@ -179,7 +179,7 @@ macro(petsc_slepc_build)
     INSTALL_COMMAND ${_clean_env} make PETSC_DIR=<SOURCE_DIR> PETSC_ARCH=${_arch} install
     USES_TERMINAL_CONFIGURE TRUE USES_TERMINAL_BUILD TRUE)
   # --have-petsc4py=1: petsc4py is built above; skips the configure check `from petsc4py
-  # import PETSc`, which calls MPI_Init (fails outside mpirun on some clusters, e.g. juno).
+  # import PETSc`, which calls MPI_Init (fails outside mpirun on some clusters).
   # PYTHONPATH: SLEPc's configure takes the one of the environment when it is set (PETSc's lib/
   # otherwise) and builds slepc4py with it, which imports petsc4py for its headers: petsc4py
   # (in ${_prefix}/lib) goes first. --force: SLEPc's configure skips itself when its options

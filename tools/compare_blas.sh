@@ -5,12 +5,7 @@
 set -euo pipefail
 
 # ---- defaults: the installs of build_petsc_slepc.sh -----------------------------------
-if [ -n "${ONERA_CLUSTERNAME:-}" ]; then
-    BASE_DIR=/tmp_user/$ONERA_CLUSTERNAME/${USER:-$(whoami)}
-else
-    BASE_DIR=$HOME
-fi
-INSTALL_ROOT=$BASE_DIR/Public/INSTALL/petsc-3.25-complex
+INSTALL_ROOT=${PETSC_SLEPC_INSTALL_ROOT:-$HOME/Public/INSTALL/petsc-3.25-complex}
 SOCLE_NAME=socle7
 OPENBLAS_PREFIX=""
 MKL_PREFIX=""
@@ -65,7 +60,7 @@ Benchmark (lu_bench.py's options):
   -n, --dry-run          print the settings and the commands, run nothing
   -h, --help             this help
 
-Examples (a node of juno):
+Examples (on a compute node):
   salloc -N 1 -n 8 -t 01:00:00
   $(basename "$0") --np 8 --ni 512 --nj 256
   $(basename "$0") --np 8 --matrix /path/to/jacobian.bin

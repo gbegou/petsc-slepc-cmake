@@ -17,7 +17,8 @@ faster. The build script chooses one of them once (``--blas mkl|openblas``,
 Measured times
 --------------
 
-The following times were measured with ``tools/compare_blas.sh`` (:doc:`benchmark`) on juno,
+The following times were measured with ``tools/compare_blas.sh`` (:doc:`benchmark`) on one
+cluster node,
 with 4 ranks, a matrix of 163,840 rows and 10.6 million non-zeros, 3 factorizations and 60
 solves, as the best of 2 runs:
 
@@ -49,8 +50,7 @@ Both libraries give the same solutions, to 2.8e-16. The matrix is shaped like a
 structured-mesh CFD Jacobian (:doc:`benchmark`). Earlier, on a flat plate of 256 x 128 cells, a
 CFD code's Newton step factorized 5.8 times faster with OpenBLAS than with the reference BLAS,
 and its resolvent 4.3 times.
-ILU-preconditioned GMRES steps run on PETSc's own kernels and do not depend on the BLAS. On
-juno, the install is on MKL.
+ILU-preconditioned GMRES steps run on PETSc's own kernels and do not depend on the BLAS.
 
 MKL with GCC and Open MPI
 -------------------------
@@ -72,18 +72,18 @@ threaded layer); the build script passes it, with the ScaLAPACK option. CMake lo
 libraries under ``MKLROOT``: in ``$MKLROOT/lib`` from oneAPI 2024 on, and in
 ``$MKLROOT/lib/intel64`` before.
 
-On the ONERA clusters, MKL comes with the Intel oneAPI modules (``intel/<version>``). These
+On clusters with environment modules, MKL often comes with the Intel oneAPI modules (``intel/<version>``). These
 modules also load Intel MPI and the Intel compilers, and CMake would then find Intel MPI next to
-the Open MPI of the toolchain. Load only the sub-modules of MKL, which set ``MKLROOT``; on
-juno, these are ``intel/25.1.0-src/tbb``, ``intel/25.1.0-src/compiler-rt`` and
-``intel/25.1.0-src/mkl/2025.1``, the default of the script. Alternatively, set ``MKLROOT`` to
+the Open MPI of the toolchain. Load only the sub-modules of MKL, which set ``MKLROOT``; the
+script's default ``--mkl-modules`` are ``intel/25.1.0-src/tbb``, ``intel/25.1.0-src/compiler-rt`` and
+``intel/25.1.0-src/mkl/2025.1``. Alternatively, set ``MKLROOT`` to
 the MKL of these modules. Then check that ``mpicc`` still comes from the toolchain.
 
 OpenBLAS
 --------
 
 ``--blas openblas`` (``BLA_VENDOR=OpenBLAS``) uses the OpenBLAS that CMake finds and a
-ScaLAPACK built on it. On juno, CMake finds the system library ``/lib64/libopenblas.so.0``,
+ScaLAPACK built on it. On the cluster measured above, CMake finds the system library ``/lib64/libopenblas.so.0``,
 version 0.3.15, single-threaded. A recent OpenBLAS (0.3.21 or later) has better kernels for
 recent Intel processors than 0.3.15.
 

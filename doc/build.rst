@@ -56,8 +56,8 @@ Options
    existing PETSc there is overwritten, and the script says so.
 ``--install-root DIR``
    The parent of the default prefix. Default:
-   ``/tmp_user/$ONERA_CLUSTERNAME/$USER/Public/INSTALL/petsc-3.25-complex`` on an ONERA
-   cluster (``ONERA_CLUSTERNAME`` set), ``$HOME/Public/INSTALL/petsc-3.25-complex`` elsewhere.
+   ``$PETSC_SLEPC_INSTALL_ROOT`` when that variable is set (a scratch or shared filesystem
+   where the home directory is small), else ``$HOME/Public/INSTALL/petsc-3.25-complex``.
 ``--socle-name NAME``
    The name of the toolchain in the default prefix (``socle7``).
 ``--socle-module MOD``, ``--cmake-module MOD``

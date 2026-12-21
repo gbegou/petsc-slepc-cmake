@@ -5,19 +5,13 @@
 set -euo pipefail
 
 # ---- defaults (socle-cfd 7) ----------------------------------------------------------------
-# The install root: /tmp_user/<cluster>/<user> on an ONERA cluster (ONERA_CLUSTERNAME set, as
-# modulefiles/deploy.sh), $HOME elsewhere
+# The install root: PETSC_SLEPC_INSTALL_ROOT when set (e.g. a scratch filesystem), else under $HOME
 BLAS=""
 SOCLE_NAME=socle7
 SOCLE_MODULE=socle-cfd/7.0-gnu850-ompi502
 CMAKE_MODULE=cmake/3.29.3
 MKL_MODULES="intel/25.1.0-src/tbb intel/25.1.0-src/compiler-rt intel/25.1.0-src/mkl/2025.1"
-if [ -n "${ONERA_CLUSTERNAME:-}" ]; then
-    BASE_DIR=/tmp_user/$ONERA_CLUSTERNAME/${USER:-$(whoami)}
-else
-    BASE_DIR=$HOME
-fi
-INSTALL_ROOT=$BASE_DIR/Public/INSTALL/petsc-3.25-complex
+INSTALL_ROOT=${PETSC_SLEPC_INSTALL_ROOT:-$HOME/Public/INSTALL/petsc-3.25-complex}
 PREFIX=""
 BUILD=""
 MAKE_NP=16
@@ -51,8 +45,8 @@ into PREFIX.
   --prefix DIR           install directory; without it, asked (Enter: the default
                            INSTALL_ROOT/SOCLE_NAME-BLAS)
   --install-root DIR     parent of the default prefix (default: $INSTALL_ROOT;
-                           /tmp_user/\$ONERA_CLUSTERNAME/\$USER/... on an ONERA cluster,
-                           \$HOME/... elsewhere)
+                           \$PETSC_SLEPC_INSTALL_ROOT when set, else
+                           \$HOME/Public/INSTALL/petsc-3.25-complex)
   --socle-name NAME      name of the toolchain in the default prefix (default: $SOCLE_NAME)
   --socle-module MOD     the toolchain module (default: $SOCLE_MODULE)
   --cmake-module MOD     the CMake module (default: $CMAKE_MODULE)

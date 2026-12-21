@@ -32,9 +32,9 @@ compute node.
   Open MPI, or the OpenBLAS CMake finds with ScaLAPACK downloaded.
 - Threaded by default (`--with-openmp`, MKL's `mkl_gnu_thread`), into `socle7-<blas>-threads`;
   `--no-threads` builds the sequential one into `socle7-<blas>`.
-- The default install directory is
-  `/tmp_user/$ONERA_CLUSTERNAME/$USER/Public/INSTALL/petsc-3.25-complex/socle7-<blas>[-threads]`
-  on an ONERA cluster, under `$HOME` elsewhere; `--prefix` gives another one.
+- The default install directory is `$PETSC_SLEPC_INSTALL_ROOT/socle7-<blas>[-threads]`, with
+  `PETSC_SLEPC_INSTALL_ROOT` defaulting to `$HOME/Public/INSTALL/petsc-3.25-complex` (set it to a
+  scratch or shared filesystem where the home directory is small); `--prefix` gives another one.
 - METIS and ParMETIS are downloaded from bitbucket.org by PETSc's configure. Where a proxy blocks
   bitbucket.org, download them elsewhere and give their directory with `--packages-dir DIR`:
 
