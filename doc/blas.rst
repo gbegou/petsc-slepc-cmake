@@ -45,9 +45,10 @@ solves, as the best of 2 runs:
      - 12.1 s
      - 0.48
 
-Both libraries give the same solutions, to 2.8e-16. The matrix is shaped like the Jacobians of
-RECAST (:doc:`benchmark`). Earlier, on a flat plate of 256 x 128 cells, OpenBLAS factorized 5.8
-times faster in a Newton step and 4.3 times in a resolvent than the reference BLAS, in RECAST.
+Both libraries give the same solutions, to 2.8e-16. The matrix is shaped like a
+structured-mesh CFD Jacobian (:doc:`benchmark`). Earlier, on a flat plate of 256 x 128 cells, a
+CFD code's Newton step factorized 5.8 times faster with OpenBLAS than with the reference BLAS,
+and its resolvent 4.3 times.
 ILU-preconditioned GMRES steps run on PETSc's own kernels and do not depend on the BLAS. On
 juno, the install is on MKL.
 

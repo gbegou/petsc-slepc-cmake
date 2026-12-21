@@ -1,13 +1,12 @@
 """MUMPS's LU through PETSc, timed: the BLAS/LAPACK of a PETSc install at work, with
 petsc4py and mpi4py only.
 
-The matrix is either a PETSc binary file (``--matrix``: a Jacobian a RECAST run saved, e.g.
-``BASEFLOW/Jacsurvol``) or, by default, a synthetic one shaped like RECAST's structured
-Jacobians: ``nv`` x ``nv`` dense blocks (5: the conservative variables) on an ``ni`` x ``nj``
-grid, each cell coupled to the cells within ``reach`` along each direction and to its four
-diagonal neighbours (the dnc scheme's stencil), non-symmetric and diagonally dominant, its
+The matrix is either a PETSc binary file (``--matrix``: a Jacobian saved by a solver) or, by
+default, a synthetic one shaped like a structured-mesh CFD Jacobian: ``nv`` x ``nv`` dense blocks
+(5: the conservative variables) on an ``ni`` x ``nj`` grid, each cell coupled to the cells within
+``reach`` along each direction and to its four diagonal neighbours, non-symmetric and diagonally dominant, its
 values a function of the global indices only (the same matrix on any number of ranks). As
-RECAST's resolvent does, each frequency ``f`` factorizes ``A - i 2 pi f I`` once (complex
+a resolvent analysis does, each frequency ``f`` factorizes ``A - i 2 pi f I`` once (complex
 scalars; a real PETSc factorizes ``A`` alone) and solves ``--solves`` right-hand sides with it.
 
 PETSc's log gives MUMPS's work: ``MatLUFactorSym`` (the analysis), ``MatLUFactorNum`` (the
@@ -124,7 +123,7 @@ def norm(vec: PETSc.Vec) -> float:
 
 
 def lu(mat: PETSc.Mat, icntl14: int) -> PETSc.KSP:
-    """A KSP of one LU by MUMPS (RECAST's: ``mat_mumps_icntl_14`` its workspace margin)."""
+    """A KSP of one LU by MUMPS (``mat_mumps_icntl_14``: its workspace margin)."""
     ksp = PETSc.KSP().create(comm=mat.getComm())
     ksp.setType(PETSc.KSP.Type.PREONLY)
     pc = ksp.getPC()

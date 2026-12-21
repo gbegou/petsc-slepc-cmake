@@ -102,7 +102,7 @@ Layout
 
 With the layout above, the libraries thread everything they do, the factorizations and the
 solves, and a project's own code keeps one thread, the other cores of the rank waiting
-meanwhile. On a Jacobian shaped like the ones of RECAST (``lu_bench.py``'s, 163,840 unknowns,
+meanwhile. On a structured-mesh CFD Jacobian (``lu_bench.py``'s, 163,840 unknowns,
 one rank, MKL's ``gnu_thread`` layer), 4 threads took the numerical factorization from 7.0 s to
 4.4 s (5.4 s on 2 threads) and a solve with its transposed system from 415 ms to 260 ms. Which
 layout is best for a run depends on the matrix, the memory of a node and the share of the run

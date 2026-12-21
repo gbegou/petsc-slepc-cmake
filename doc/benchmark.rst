@@ -21,10 +21,10 @@ It needs ``python3`` with numpy and mpi4py, and the petsc4py of each install.
 
 ``lu_bench.py`` needs petsc4py, mpi4py and numpy only. It factorizes with MUMPS (a KSP of one
 LU) either a synthetic matrix or a saved one (``--matrix``, a PETSc binary matrix). The
-synthetic matrix is shaped like the Jacobians of RECAST: :math:`n_v \times n_v` dense blocks
+synthetic matrix is shaped like a structured-mesh CFD Jacobian: :math:`n_v \times n_v` dense blocks
 (``--nv``, 5: the conservative variables) on an ``--ni`` by ``--nj`` grid, each cell coupled to
-the cells within ``--reach`` along each direction and to its four diagonal neighbours (the
-stencil of the dnc scheme). It is non-symmetric and diagonally dominant, and its values depend
+the cells within ``--reach`` along each direction and to its four diagonal neighbours. It
+is non-symmetric and diagonally dominant, and its values depend
 on the global indices only, so it is the same matrix on any number of ranks.
 
 For each frequency :math:`f` (``--frequencies``), the benchmark factorizes :math:`A - i\,2\pi f\,I`

@@ -3,10 +3,8 @@ MUMPS
 
 MUMPS is the parallel sparse direct solver that PETSc uses for LU factorizations here. This
 page explains what it does, and how to set its orderings, pivoting and memory through PETSc
-options. Only what PETSc and MUMPS define is here. A code's own options and names stay in its
-documentation: RECAST and MARCeL expose several of the controls below as readable names of a
-``linear_options`` argument (``ordering``, ``workspace``, ``out_of_core``, ``blr``,
-``verbosity``, and, in MARCeL, ``pivot_threshold``); see their documentation.
+options. Only what PETSc and MUMPS define is here. A code may expose some of the controls
+below under its own names; those are in its documentation.
 
 Direct solvers
 --------------
@@ -61,9 +59,9 @@ A code that gives its solvers a prefix of their own (``-<solver>_st_mat_mumps_ic
 addresses them one by one. An option with a missing prefix does nothing, and PETSc prints it
 with ``-options_left``. The options come from the command line, from the environment variable
 ``PETSC_OPTIONS`` and from a file (``-options_file``); the command line overrides
-``PETSC_OPTIONS``. A code that also sets options from its scripts decides its own order: RECAST
-and MARCeL let the options given to a solver replace the same options of the command line and of
-``PETSC_OPTIONS`` for that solver, and keep their own defaults last.
+``PETSC_OPTIONS``. A code that also sets options from its scripts decides its own order, for
+instance letting the options given to a solver replace the same options of the command line and
+of ``PETSC_OPTIONS`` for that solver, and keeping its own defaults last.
 
 Orderings
 ---------
@@ -125,7 +123,7 @@ fraction is the relative pivoting threshold :math:`\mathrm{CNTL}(1)`
 favours sparsity over stability. A matrix with a structurally zero diagonal, or with
 coefficients that differ by orders of magnitude, may need more pivoting.
 
-MARCeL measured this on its stability matrices (the companion form of the linear stability
+Measured on linear stability matrices (the companion form of the linear stability
 equations: about half of the diagonal is structurally zero), with SLEPc's shift-invert:
 
 * with 0.01, the LU of some of the shifted matrices was unstable: a solve had a relative
@@ -147,8 +145,8 @@ Working space
 MUMPS estimates the working space of a factorization in its analysis. :math:`\mathrm{ICNTL}(14)`
 (``-mat_mumps_icntl_14``) is the percentage added to that estimate. PETSc keeps MUMPS's own
 default, which depends on MUMPS's version and on the number of ranks (unchecked here);
-``lu_bench.py`` sets 20. The pivots that a high threshold delays need the extra space: MARCeL
-raises it to 100 for the matrices above, because with 20 MUMPS stopped on a Mach 2 plate of 401
+``lu_bench.py`` sets 20. The pivots that a high threshold delays need the extra space: the
+matrices above need 100, because with 20 MUMPS stopped on a Mach 2 plate of 401
 points (``INFOG(1) = -9``). The memory of small problems is not an issue; for large ones, a margin
 costs memory on every rank.
 
@@ -196,8 +194,8 @@ Other controls
      - centralized right-hand sides, gathered on one rank; PETSc's default is 10, distributed
        right-hand sides, when its MUMPS supports them
 
-When the solves take more than a few percent of the time of their factorization (about 1 % is
-expected on a 2D mesh, RECAST's measure), check the threads per rank first (:doc:`threads`),
+When the solves take more than a few percent of the time of their factorization (about 1 % was
+measured on a 2D CFD mesh), check the threads per rank first (:doc:`threads`),
 then that no ``-mat_mumps_icntl_20 0`` centralizes the right-hand sides, and read ``-log_view``
 (``MatLUFactorNum`` and ``MatSolve``).
 

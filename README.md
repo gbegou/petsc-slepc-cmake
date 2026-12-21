@@ -3,7 +3,7 @@
 PETSc and SLEPc built with CMake from pinned submodules: complex scalars, double precision,
 petsc4py and slepc4py, MUMPS with METIS and ParMETIS, on MKL or OpenBLAS.
 
-The projects that use PETSc through petsc4py and slepc4py (RECAST, MARCeL, numbat) share one
+Projects that use PETSc through petsc4py and slepc4py can share one
 install per toolchain, built once with this repository, instead of each building its own. A
 project can also embed this repository as a submodule to build PETSc with itself.
 

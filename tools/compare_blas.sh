@@ -52,7 +52,7 @@ Installs:
 
 Benchmark (lu_bench.py's options):
   --np N                 MPI ranks (default: $NP)
-  --matrix FILE          a PETSc binary matrix, e.g. a RECAST run's BASEFLOW/Jacsurvol
+  --matrix FILE          a PETSc binary matrix, e.g. a Jacobian saved by a solver
                            (default: the synthetic one below)
   --ni N, --nj N         the synthetic grid's cells (default: $NI x $NJ)
   --nv N                 variables a cell, the blocks' size (default: $NV)
@@ -68,7 +68,7 @@ Benchmark (lu_bench.py's options):
 Examples (a node of juno):
   salloc -N 1 -n 8 -t 01:00:00
   $(basename "$0") --np 8 --ni 512 --nj 256
-  $(basename "$0") --np 8 --matrix /path/to/run/BASEFLOW/Jacsurvol
+  $(basename "$0") --np 8 --matrix /path/to/jacobian.bin
 EOF
 }
 
