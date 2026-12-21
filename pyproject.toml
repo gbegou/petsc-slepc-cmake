@@ -1,0 +1,18 @@
+# Settings of the Python tools (tools/lu_bench.py) and of the documentation; nothing here is a
+# package
+[dependency-groups]
+# the documentation build (doc/, the GitHub Pages workflow): pip install --group doc (pip >= 25.1)
+doc = ["sphinx>=7", "furo"]
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+extend-exclude = ["external", "build*"]
+
+[tool.ruff.lint]
+# ruff's defaults (E4, E7, E9, F) + imports order, pyupgrade, annotations, bugbear
+extend-select = ["I", "UP", "ANN", "B"]
+
+[tool.basedpyright]
+include = ["tools"]
+exclude = ["external", "build*"]
+pythonVersion = "3.12"
