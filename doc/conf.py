@@ -1,8 +1,8 @@
 """Sphinx configuration of the petsc-slepc-cmake documentation."""
 
 project = "petsc-slepc-cmake"
-author = "Guillaume Begou"
-copyright = "2026, Guillaume Begou"
+author = "Guillaume Bégou"
+copyright = "2026, Guillaume Bégou"
 
 extensions = ["sphinx.ext.mathjax"]
 exclude_patterns = ["_build"]

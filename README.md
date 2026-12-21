@@ -109,3 +109,8 @@ https://gbegou.github.io/petsc-slepc-cmake/: the build, the CMake project, the B
 measurements, ranks and threads, and MUMPS's orderings, pivoting and working space through
 PETSc options. Built from `doc/` (`pip install --group doc`, then
 `python -m sphinx -W -b html doc doc/_build/html`).
+
+## License
+
+BSD 2-Clause, as PETSc and SLEPc: see [LICENSE](LICENSE). PETSc, SLEPc and the packages PETSc
+downloads keep their own licenses.
