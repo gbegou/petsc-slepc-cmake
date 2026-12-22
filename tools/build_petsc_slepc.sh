@@ -190,7 +190,9 @@ case "$BLAS" in
         if [ "$DRY_RUN" = 0 ]; then
             [ -n "${MKLROOT:-}" ] || die "MKLROOT is not set: load the MKL modules (a petsc-slepc/$SOCLE_NAME/*-$variant) or export it"
             for lib in gf_lp64 $layer core scalapack_lp64 blacs_openmpi_lp64; do
-                ls "$MKLROOT"/lib/libmkl_"$lib".so* "$MKLROOT"/lib/intel64/libmkl_"$lib".so* >/dev/null 2>&1 \
+                # in one of the two directories: ls of both fails when either has none
+                compgen -G "$MKLROOT/lib/libmkl_$lib.so*" >/dev/null \
+                    || compgen -G "$MKLROOT/lib/intel64/libmkl_$lib.so*" >/dev/null \
                     || die "no libmkl_$lib.so under $MKLROOT/lib[/intel64]"
             done
         fi
