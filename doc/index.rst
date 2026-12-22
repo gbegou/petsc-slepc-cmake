@@ -31,12 +31,15 @@ Short version
 
    git clone https://github.com/gbegou/petsc-slepc-cmake.git
    cd petsc-slepc-cmake
-   tools/build_petsc_slepc.sh --blas mkl -n     # dry run: the settings and the commands
-   tools/build_petsc_slepc.sh --blas mkl        # threaded, asks for the install directory
+   module purge; module use modulefiles
+   module load petsc-slepc/socle7-mkl-threads   # the toolchain, CMake and MKL
+   tools/build_petsc_slepc.sh -n                # dry run: the settings and the commands
+   tools/build_petsc_slepc.sh                   # asks for the install directory
+   modulefiles/deploy.sh                        # the modulefile, next to the install
 
-The script fetches the submodules, loads the toolchain's modules, configures this CMake project
-from scratch, then builds and installs PETSc and SLEPc: about 30 minutes, on a compute node. A
-project then finds the install through four variables:
+The script fetches the submodules, configures this CMake project from scratch, then builds and
+installs PETSc and SLEPc: about 30 minutes, on a compute node. A project then loads the deployed
+modulefile (:ref:`modulefiles`), or finds the install through four variables:
 
 .. code-block:: bash
 

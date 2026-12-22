@@ -75,8 +75,8 @@ libraries under ``MKLROOT``: in ``$MKLROOT/lib`` from oneAPI 2024 on, and in
 On clusters with environment modules, MKL often comes with the Intel oneAPI modules (``intel/<version>``). These
 modules also load Intel MPI and the Intel compilers, and CMake would then find Intel MPI next to
 the Open MPI of the toolchain. Load only the sub-modules of MKL, which set ``MKLROOT``; the
-script's default ``--mkl-modules`` are ``intel/25.1.0-src/tbb``, ``intel/25.1.0-src/compiler-rt`` and
-``intel/25.1.0-src/mkl/2025.1``. Alternatively, set ``MKLROOT`` to
+modulefiles of this repository (:ref:`modulefiles`) load ``intel/25.1.0-src/tbb``,
+``intel/25.1.0-src/compiler-rt`` and ``intel/25.1.0-src/mkl/2025.1``. Alternatively, set ``MKLROOT`` to
 the MKL of these modules. Then check that ``mpicc`` still comes from the toolchain.
 
 OpenBLAS

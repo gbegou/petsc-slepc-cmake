@@ -6,11 +6,9 @@ set -euo pipefail
 
 # ---- defaults: the installs of build_petsc_slepc.sh -----------------------------------
 INSTALL_ROOT=${PETSC_SLEPC_INSTALL_ROOT:-$HOME/Public/INSTALL/petsc-3.25-complex}
-SOCLE_NAME=socle7
+SOCLE_NAME=${PETSC_SLEPC_TOOLCHAIN:-socle7}
 OPENBLAS_PREFIX=""
 MKL_PREFIX=""
-MKL_MODULES="intel/25.1.0-src/tbb intel/25.1.0-src/compiler-rt intel/25.1.0-src/mkl/2025.1"
-USE_MODULES=1
 ENV_FILES=()
 NP=4
 MATRIX=""
@@ -34,15 +32,14 @@ MKL installs of PETSc/SLEPc (tools/build_petsc_slepc.sh), alternately, REPEATS
 times each, on the same ranks, and compare the best of the repeats: MUMPS's analyses
 (MatLUFactorSym), factorizations (MatLUFactorNum), solves (MatSolve) and the wall time; the
 solutions of both must agree. One thread per rank (OMP/MKL/OPENBLAS_NUM_THREADS=1). Needs
-python3 with numpy and mpi4py (the socle's). Run on a compute node (salloc/sbatch).
+python3 with numpy and mpi4py, and MKL's libraries: load the MKL install's modulefile first
+(petsc-slepc/socle7-mkl), each run puts its own install before it. Run on a compute node (salloc/sbatch).
 
 Installs:
   --openblas-prefix DIR  the OpenBLAS install (default: INSTALL_ROOT/SOCLE_NAME-openblas)
   --mkl-prefix DIR       the MKL install (default: INSTALL_ROOT/SOCLE_NAME-mkl)
   --install-root DIR     (default: $INSTALL_ROOT)
   --socle-name NAME      (default: $SOCLE_NAME)
-  --mkl-modules "M..."   loaded for the MKL runs (default: "$MKL_MODULES")
-  --no-modules           load no module (MKL found through the install's rpath)
   --env FILE             a file to source first (repeatable)
 
 Benchmark (lu_bench.py's options):
@@ -76,8 +73,6 @@ while [ $# -gt 0 ]; do
         --mkl-prefix)      need "$1" "${2:-}"; MKL_PREFIX=$2; shift 2 ;;
         --install-root)    need "$1" "${2:-}"; INSTALL_ROOT=$2; shift 2 ;;
         --socle-name)      need "$1" "${2:-}"; SOCLE_NAME=$2; shift 2 ;;
-        --mkl-modules)     need "$1" "${2:-}"; MKL_MODULES=$2; shift 2 ;;
-        --no-modules)      USE_MODULES=0; shift ;;
         --env)             need "$1" "${2:-}"; ENV_FILES+=("$2"); shift 2 ;;
         --np)              need "$1" "${2:-}"; NP=$2; shift 2 ;;
         --matrix)          need "$1" "${2:-}"; MATRIX=$2; shift 2 ;;
@@ -136,7 +131,7 @@ if [ "$DRY_RUN" = 0 ]; then
         { [ -d "$p/lib/petsc4py" ] && [ -d "$p/lib/slepc4py" ]; } || die "no petsc4py/slepc4py in $p/lib"
     done
     python3 -c "import numpy, mpi4py" 2>/dev/null \
-        || die "python3 has no numpy or mpi4py: load the socle (or --env)"
+        || die "python3 has no numpy or mpi4py: load an install's modulefile (or --env)"
     mkdir -p "$OUT"
 fi
 
@@ -164,11 +159,7 @@ run_one() {  # blas, repeat
     fi
     echo "==== $blas, run $k"
     (
-        # this install's petsc4py/slepc4py and libraries first; MKL's modules for its runs
-        if [ "$USE_MODULES" = 1 ] && [ "$blas" = mkl ]; then
-            # shellcheck disable=SC2086
-            module load $MKL_MODULES
-        fi
+        # this install's petsc4py/slepc4py and libraries first
         export PYTHONPATH=$prefix/lib${PYTHONPATH:+:$PYTHONPATH}
         export LD_LIBRARY_PATH=$prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
         "${cmd[@]}" > "$dir.log" 2>&1

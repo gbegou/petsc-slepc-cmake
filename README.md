@@ -18,19 +18,22 @@ project can also embed this repository as a submodule to build PETSc with itself
 ```bash
 git clone https://github.com/gbegou/petsc-slepc-cmake.git
 cd petsc-slepc-cmake
-tools/build_petsc_slepc.sh --help
-tools/build_petsc_slepc.sh --blas mkl -n     # dry run: the settings and the commands
-tools/build_petsc_slepc.sh --blas mkl        # threaded, asks for the install directory
+module purge; module use modulefiles
+module load petsc-slepc/socle7-mkl-threads   # the toolchain, CMake and MKL
+tools/build_petsc_slepc.sh -n                # dry run: the settings and the commands
+tools/build_petsc_slepc.sh                   # asks for the install directory
+modulefiles/deploy.sh                        # the modulefile, next to the install
 ```
 
-The script fetches the submodules, loads the toolchain's modules (`--no-modules` keeps the
-current environment), configures this CMake project from scratch, checks that CMake found the
+The modulefile loads the environment and gives the script's defaults. Without modules, set the
+environment by hand (`MKLROOT` for MKL) and give the BLAS, `--blas mkl|openblas`. The script
+fetches the submodules, configures this CMake project from scratch, checks that CMake found the
 BLAS asked for, then builds and installs PETSc and SLEPc. It takes about 30 minutes; run it on a
 compute node.
 
-- `--blas mkl|openblas` (required): MKL's gfortran layer with MKL's ScaLAPACK and BLACS for
+- `--blas mkl|openblas`: MKL's gfortran layer with MKL's ScaLAPACK and BLACS for
   Open MPI, or the OpenBLAS CMake finds with ScaLAPACK downloaded.
-- Threaded by default (`--with-openmp`, MKL's `mkl_gnu_thread`), into `socle7-<blas>-threads`;
+- Threaded without a modulefile that says otherwise (`--with-openmp`, MKL's `mkl_gnu_thread`), into `socle7-<blas>-threads`;
   `--no-threads` builds the sequential one into `socle7-<blas>`.
 - The default install directory is `$PETSC_SLEPC_INSTALL_ROOT/socle7-<blas>[-threads]`, with
   `PETSC_SLEPC_INSTALL_ROOT` defaulting to `$HOME/Public/INSTALL/petsc-3.25-complex` (set it to a
@@ -49,7 +52,14 @@ compute node.
   (github.com) are still downloaded.
 
 The install holds the libraries, the headers and, in `<prefix>/lib`, petsc4py and slepc4py. To
-use it:
+use it, load its modulefile, copied next to the installs by `modulefiles/deploy.sh`:
+
+```bash
+module use <install root>/modulefiles
+module load petsc-slepc/socle7-mkl-threads
+```
+
+or set the variables by hand:
 
 ```bash
 export PETSC_DIR=<prefix> PETSC_ARCH= SLEPC_DIR=<prefix> PYTHONPATH=<prefix>/lib:$PYTHONPATH

@@ -1,0 +1,88 @@
+#%Module
+# PETSc and SLEPc of one variant, <toolchain>-<blas>[-threads]: sourced by the variant's
+# modulefile, which sets BLAS and THREADS, after the toolchain's file (.socle7), which sets
+# TOOLCHAIN and the lists of modules.
+#
+# The install is found from this file's place: modulefiles/deploy.sh copies the modulefiles into
+# <install root>/modulefiles, next to the installs, <install root>/<variant>. Loaded from the
+# checkout of petsc-slepc-cmake, where there is no install, the module gives the environment that
+# builds it (tools/build_petsc_slepc.sh).
+
+set VARIANT [file tail $ModulesCurrentModulefile]
+set PREFIX  [file normalize [file dirname $ModulesCurrentModulefile]/../../$VARIANT]
+
+set blas_name [expr {$BLAS eq "mkl" ? "MKL" : "OpenBLAS"}]
+set layer     [expr {$THREADS ? "threaded" : "sequential"}]
+module-whatis "PETSc and SLEPc, complex scalars, on $blas_name ($layer), toolchain $TOOLCHAIN"
+
+proc ModulesHelp {} {
+    global VARIANT PREFIX
+    puts stderr "PETSc and SLEPc (complex scalars, petsc4py, slepc4py, MUMPS), variant $VARIANT."
+    puts stderr "With an install in $PREFIX: its environment, to build a project on it and to run."
+    puts stderr "Without: the toolchain that builds it, with tools/build_petsc_slepc.sh."
+}
+
+# One variant at a time
+conflict petsc-slepc
+
+# Unloaded: what the load recorded, not what is on the disk now (the install may be gone)
+if {[module-info mode unload]} {
+    set installed [info exists env(PETSC_SLEPC_LOADED_PREFIX)]
+    if {$installed} { set PREFIX $env(PETSC_SLEPC_LOADED_PREFIX) }
+} else {
+    set installed [file exists $PREFIX/include/slepcversion.h]
+}
+
+# ---- modules ----------------------------------------------------------------------------
+set modules $TOOLCHAIN_MODULES
+if {!$installed} { set modules [concat $modules $BUILD_MODULES] }
+if {$BLAS eq "mkl"} { set modules [concat $modules $MKL_MODULES] }
+foreach name $modules { module load $name }
+
+# ---- to build: what tools/build_petsc_slepc.sh takes by default ----------------------------
+setenv PETSC_SLEPC_TOOLCHAIN $TOOLCHAIN
+setenv PETSC_SLEPC_BLAS      $BLAS
+setenv PETSC_SLEPC_THREADS   $THREADS
+
+# ---- the install --------------------------------------------------------------------------
+if {$installed} {
+    setenv PETSC_SLEPC_LOADED_PREFIX $PREFIX
+    setenv PETSC_DIR  $PREFIX
+    setenv SLEPC_DIR  $PREFIX
+    # empty: an install made with --prefix has no architecture directory
+    setenv PETSC_ARCH ""
+    prepend-path PKG_CONFIG_PATH $PREFIX/lib/pkgconfig
+    prepend-path PYTHONPATH      $PREFIX/lib
+    prepend-path LD_LIBRARY_PATH $PREFIX/lib
+    # One thread per MPI rank: unset, a threaded BLAS starts as many threads as cores in every
+    # rank. Several threads per rank: set them after the load
+    setenv OMP_NUM_THREADS      1
+    setenv MKL_NUM_THREADS      1
+    setenv OPENBLAS_NUM_THREADS 1
+}
+
+# ---- summary ------------------------------------------------------------------------------
+proc header_version {file prefix} {
+    set f [open $file]
+    set text [read $f]
+    close $f
+    set version {}
+    foreach part {MAJOR MINOR SUBMINOR} {
+        if {[regexp "#define\[ \t\]+${prefix}_VERSION_${part}\[ \t\]+(\[0-9\]+)" $text -> n]} {
+            lappend version $n
+        }
+    }
+    return [join $version .]
+}
+if {[module-info mode load]} {
+    if {$installed} {
+        set petsc [header_version $PREFIX/include/petscversion.h PETSC]
+        set slepc [header_version $PREFIX/include/slepcversion.h SLEPC]
+        puts stderr "PETSc $petsc and SLEPc $slepc on $blas_name ($layer), one thread per rank"
+        puts stderr "  -  install..... $PREFIX"
+    } else {
+        puts stderr "PETSc/SLEPc build environment: $VARIANT"
+        puts stderr "  -  no install in $PREFIX"
+        puts stderr "  -  build it with petsc-slepc-cmake's tools/build_petsc_slepc.sh"
+    }
+}

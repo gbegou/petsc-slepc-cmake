@@ -48,9 +48,9 @@ Options of ``compare_blas.sh``
 Installs
    ``--openblas-prefix DIR`` and ``--mkl-prefix DIR`` (default
    ``INSTALL_ROOT/SOCLE_NAME-openblas`` and ``INSTALL_ROOT/SOCLE_NAME-mkl``),
-   ``--install-root DIR`` and ``--socle-name NAME``, as the build script. ``--mkl-modules
-   "M..."`` are loaded for the MKL runs, ``--no-modules`` loads no module (MKL found through
-   the install's rpath), and ``--env FILE`` sources a file first (repeatable).
+   ``--install-root DIR`` and ``--socle-name NAME``, as the build script. ``--env FILE`` sources a file first
+   (repeatable). The script loads no module: load the modulefile of the MKL install first
+   (:ref:`modulefiles`), whose MKL and Python both runs then find.
 Benchmark
    ``--np N`` ranks (default 4), ``--matrix FILE``, ``--ni N`` and ``--nj N`` (default 256 and
    128), ``--nv N`` (5), ``--reach N`` (2), ``--frequencies "F..."`` (default ``"0 0.1 1"``),
