@@ -18,11 +18,11 @@ project can also embed this repository as a submodule to build PETSc with itself
 ```bash
 git clone https://github.com/gbegou/petsc-slepc-cmake.git
 cd petsc-slepc-cmake
-module purge; module use modulefiles
-module load petsc-slepc/socle7-mkl-threads   # the toolchain, CMake and MKL
+modulefiles/deploy.sh                        # asks where: <install root>/modulefiles
+module use <install root>/modulefiles
+module load petsc-slepc/socle7/mkl-threads   # the toolchain, CMake, MKL, the install's paths
 tools/build_petsc_slepc.sh -n                # dry run: the settings and the commands
-tools/build_petsc_slepc.sh                   # asks for the install directory
-modulefiles/deploy.sh                        # the modulefile, next to the install
+tools/build_petsc_slepc.sh                   # builds, installs where the module says
 ```
 
 The modulefile loads the environment and gives the script's defaults. Without modules, set the
@@ -52,11 +52,11 @@ compute node.
   (github.com) are still downloaded.
 
 The install holds the libraries, the headers and, in `<prefix>/lib`, petsc4py and slepc4py. To
-use it, load its modulefile, copied next to the installs by `modulefiles/deploy.sh`:
+use it, load its modulefile, the one that built it:
 
 ```bash
 module use <install root>/modulefiles
-module load petsc-slepc/socle7-mkl-threads
+module load petsc-slepc/socle7/mkl-threads
 ```
 
 or set the variables by hand:

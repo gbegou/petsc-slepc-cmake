@@ -23,13 +23,14 @@ script's defaults (:ref:`modulefiles`):
 
 .. code-block:: bash
 
+   modulefiles/deploy.sh                             # once; asks where (Enter: default)
+   module use <install root>/modulefiles
    module purge
-   module use modulefiles                            # in the checkout
-   module load petsc-slepc/socle7-mkl-threads
-   tools/build_petsc_slepc.sh --help
+   module load petsc-slepc/socle7/mkl-threads        # "not installed yet"
    tools/build_petsc_slepc.sh -n                     # dry run: the settings and commands
-   tools/build_petsc_slepc.sh                        # asks for the directory (Enter: default)
-   tools/build_petsc_slepc.sh -y                     # the default directory, no question
+   tools/build_petsc_slepc.sh                        # asks for the directory (Enter: the module's)
+
+The module that is loaded then gives the new install, with nothing to deploy or load again.
 
 Without modules, set the environment by hand (``MKLROOT`` for MKL) and give the BLAS:
 ``tools/build_petsc_slepc.sh --blas mkl``.
@@ -41,8 +42,8 @@ found are only read at a first configure), stops if CMake did not find the libra
 asked for, builds and installs PETSc then SLEPc, and prints the BLAS and ScaLAPACK that the
 install links. It stops too if petsc4py or slepc4py is missing from ``<prefix>/lib``. Any
 ``PETSC_DIR``, ``PETSC_ARCH`` and ``SLEPC_DIR`` of the environment are unset first: CMake would
-take that PETSc and build nothing. The script refuses to rebuild an install that is loaded
-(on ``LD_LIBRARY_PATH`` or ``PYTHONPATH``): the build could take the older libraries.
+take that PETSc and build nothing. The install of the loaded modulefile is taken off the
+paths of the build, which could otherwise take the libraries of a former install.
 
 Options
 ~~~~~~~
@@ -118,35 +119,31 @@ same way: :ref:`cmake-downloads` lists the CMake side.
 Modulefiles
 -----------
 
-``modulefiles/petsc-slepc`` holds one modulefile per variant, ``<toolchain>-<blas>[-threads]``:
-``socle7-mkl-threads``, ``socle7-mkl``, ``socle7-openblas-threads`` and ``socle7-openblas``. The
-same modulefile serves twice:
+``petsc-slepc/<arch>/<version>`` is the module of the install ``<install root>/<arch>-<version>``:
+the architecture is the toolchain (``socle7``), and the version is the variant, ``mkl-threads``,
+``mkl``, ``openblas-threads`` or ``openblas``. The same module builds and runs:
 
-* from the checkout, it loads the environment that builds the variant: the toolchain, CMake and
-  MKL's modules, and the script's defaults (``PETSC_SLEPC_TOOLCHAIN``, ``PETSC_SLEPC_BLAS``,
-  ``PETSC_SLEPC_THREADS``);
-* next to the installs, it loads the toolchain and MKL's modules, not CMake, and sets the
-  environment of the install (next section), with one thread per MPI rank (:doc:`threads`).
+* it loads the toolchain, CMake and, for ``mkl*``, MKL's modules;
+* it gives the build script its defaults: ``PETSC_SLEPC_PREFIX`` (the install directory),
+  ``PETSC_SLEPC_TOOLCHAIN``, ``PETSC_SLEPC_BLAS`` and ``PETSC_SLEPC_THREADS``;
+* it sets the environment of the install (:ref:`using-an-install`), with one thread per MPI rank
+  (:doc:`threads`).
 
-``modulefiles/deploy.sh`` copies them next to the installs, for the variants that are installed.
-Run it after each new install; it also removes the modulefile of an install that was deleted.
+It does so whether the install exists or not, and says at the load when it is not there yet.
 
-.. code-block:: bash
+``modulefiles/deploy.sh [DEST]`` copies the modulefiles into a directory, by default
+``<install root>/modulefiles``, with the install root of the build script. The installs are next to
+that directory: a module finds its own from the place of its file. The modulefiles can be deployed
+before or after a build, and need it again only when they change. Loaded from the checkout,
+the modulefiles give the environment of the build, and the script then installs in its default
+directory. Each install root has its own modulefiles, so that a new PETSc in a new root leaves the
+former one as it was.
 
-   modulefiles/deploy.sh <install root>      # without an argument, asks (Enter: default)
-   module use <install root>/modulefiles
-   module load petsc-slepc/socle7-mkl-threads
+Another toolchain is another directory next to ``socle7``: its ``.common`` lists the modules, and it
+holds one file per version, all the same.
 
-A modulefile finds its install from its own place: ``<install root>/modulefiles/petsc-slepc/<variant>``
-is the modulefile of ``<install root>/<variant>``. An install given another name or place with
-``--prefix`` has no modulefile. Each install root has its own modulefiles, so that a new PETSc in
-a new root leaves the former one as it was.
-
-Another toolchain needs its own file: copy ``.socle7``, which lists the modules, and the
-``socle7-*`` modulefiles, which source it, under the toolchain's name.
-
-A project's own modulefile can load this one, in place of its own lists of MKL modules and PETSc
-variables. The compiler of the project, when it is not the toolchain's, is loaded after it.
+The modulefile of another project can load this one, in place of its own lists of MKL modules and
+PETSc variables. The project's compiler, when it is not the toolchain's, is loaded after it.
 
 Checking an install
 -------------------
@@ -160,6 +157,8 @@ The install holds the libraries, the headers and, in ``<prefix>/lib``, petsc4py 
    ldd $P/lib/libpetsc.so | grep -iE "mkl|openblas|scalapack"
    PYTHONPATH=$P/lib python3 -c "from petsc4py import PETSc; from slepc4py import SLEPc; print(PETSc.Sys.getVersion(), PETSc.ScalarType)"
    # (3, 25, ...) <class 'numpy.complex128'>
+
+.. _using-an-install:
 
 Using an install
 ----------------
@@ -187,4 +186,4 @@ New install
 
 A PETSc install records its prefix and cannot be moved. A new PETSc (a moved submodule),
 another toolchain or another BLAS needs a new install: build it in a new directory with the
-script, deploy its modulefile, check it, then point the projects at it. The former install stays usable until then.
+script, deploy the modulefiles there, check it, then point the projects at it. The former install stays usable until then.

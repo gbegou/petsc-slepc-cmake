@@ -7,10 +7,21 @@
 set -euo pipefail
 
 # ---- defaults: those of the loaded modulefile, if any ------------------------------------------
-# The install root: PETSC_SLEPC_INSTALL_ROOT when set (e.g. a scratch filesystem), else under $HOME
 BLAS=${PETSC_SLEPC_BLAS:-}
 SOCLE_NAME=${PETSC_SLEPC_TOOLCHAIN:-socle7}
-INSTALL_ROOT=${PETSC_SLEPC_INSTALL_ROOT:-$HOME/Public/INSTALL/petsc-3.25-complex}
+# The install root: the loaded modulefile's (deployed, not the checkout's), else
+# PETSC_SLEPC_INSTALL_ROOT when set (e.g. a scratch filesystem), else under $HOME
+MODULE_PREFIX=${PETSC_SLEPC_PREFIX:-}
+if [ -n "$MODULE_PREFIX" ] && [ ! -e "$(dirname "$MODULE_PREFIX")/tools/build_petsc_slepc.sh" ]; then
+    INSTALL_ROOT=$(dirname "$MODULE_PREFIX")
+    ROOT_NOTE=""
+elif [ -n "${PETSC_SLEPC_INSTALL_ROOT:-}" ]; then
+    INSTALL_ROOT=$PETSC_SLEPC_INSTALL_ROOT
+    ROOT_NOTE="note: install root from the environment variable PETSC_SLEPC_INSTALL_ROOT=$INSTALL_ROOT"
+else
+    INSTALL_ROOT=$HOME/Public/INSTALL/petsc-3.25-complex
+    ROOT_NOTE=""
+fi
 PREFIX=""
 BUILD=""
 MAKE_NP=16
@@ -25,10 +36,10 @@ Usage: $(basename "$0") [--blas mkl|openblas] [options]
 
 Build PETSc and SLEPc (complex, double, petsc4py/slepc4py, MUMPS with METIS and ParMETIS)
 from external/petsc and external/slepc with this repository's CMake project, and install them
-into PREFIX, in the current environment: load it first, e.g.
-  module purge; module use $(cd "$(dirname "$0")/.." && pwd)/modulefiles
-  module load petsc-slepc/socle7-mkl-threads
-The modulefile gives the defaults of --blas, --threads and --socle-name.
+into PREFIX, in the current environment. Deploy the modulefiles once, then load the variant to
+build, which gives the environment, the BLAS, the threads and the install directory:
+  modulefiles/deploy.sh; module use <the directory it names>
+  module load petsc-slepc/socle7/mkl-threads
 
   --blas mkl|openblas    the BLAS/LAPACK (required without a modulefile)
                            mkl:      MKL's gfortran layer, sequential (mkl_gf_lp64,
@@ -46,7 +57,7 @@ The modulefile gives the defaults of --blas, --threads and --socle-name.
   --prefix DIR           install directory; without it, asked (Enter: the default
                            INSTALL_ROOT/SOCLE_NAME-BLAS)
   --install-root DIR     parent of the default prefix (default: $INSTALL_ROOT;
-                           \$PETSC_SLEPC_INSTALL_ROOT when set, else
+                           the loaded modulefile's, else \$PETSC_SLEPC_INSTALL_ROOT, else
                            \$HOME/Public/INSTALL/petsc-3.25-complex)
   --socle-name NAME      name of the toolchain in the default prefix (default: $SOCLE_NAME)
   --build-dir DIR        CMake build directory (default: build-petsc-VARIANT in the
@@ -72,17 +83,11 @@ Examples:
   $(basename "$0") --blas openblas --prefix /path/to/petsc-openblas -j 32
   $(basename "$0") --blas mkl --no-threads  # sequential (socle7-mkl)
 
-Then, to use the install, its modulefile (modulefiles/deploy.sh) or:
+Then, to use the install, its modulefile (the one loaded to build it) or:
   export PETSC_DIR=PREFIX PETSC_ARCH= SLEPC_DIR=PREFIX PYTHONPATH=PREFIX/lib:\$PYTHONPATH
 EOF
 }
 
-# The default install root came from the environment: said, so that the variable is not forgotten
-root_note() {
-    if [ -n "${PETSC_SLEPC_INSTALL_ROOT:-}" ] && [ "$INSTALL_ROOT" = "$PETSC_SLEPC_INSTALL_ROOT" ]; then
-        echo "note: install root from the environment variable PETSC_SLEPC_INSTALL_ROOT=$PETSC_SLEPC_INSTALL_ROOT" >&2
-    fi
-}
 die() { echo "$(basename "$0"): $*" >&2; exit 1; }
 
 # ---- arguments ---------------------------------------------------------------------------
@@ -92,8 +97,8 @@ while [ $# -gt 0 ]; do
         --blas=*)        BLAS=${1#*=}; shift ;;
         --prefix)        PREFIX=${2:?--prefix needs a directory}; shift 2 ;;
         --prefix=*)      PREFIX=${1#*=}; shift ;;
-        --install-root)  INSTALL_ROOT=${2:?--install-root needs a directory}; shift 2 ;;
-        --install-root=*) INSTALL_ROOT=${1#*=}; shift ;;
+        --install-root)  INSTALL_ROOT=${2:?--install-root needs a directory}; ROOT_NOTE=""; shift 2 ;;
+        --install-root=*) INSTALL_ROOT=${1#*=}; ROOT_NOTE=""; shift ;;
         --socle-name)    SOCLE_NAME=${2:?--socle-name needs a name}; shift 2 ;;
         --socle-name=*)  SOCLE_NAME=${1#*=}; shift ;;
         --threads)       THREADS=1; shift ;;
@@ -113,7 +118,7 @@ done
 
 case "$BLAS" in
     mkl|openblas) ;;
-    "") usage >&2; die "no BLAS: load a modulefile (petsc-slepc/<variant>) or give --blas mkl|openblas" ;;
+    "") usage >&2; die "no BLAS: load a modulefile (petsc-slepc/<arch>/<version>) or give --blas mkl|openblas" ;;
     *)  die "--blas must be mkl or openblas, not '$BLAS'" ;;
 esac
 [[ "$MAKE_NP" =~ ^[1-9][0-9]*$ ]] || die "--jobs must be a positive number, not '$MAKE_NP'"
@@ -131,7 +136,8 @@ cd "$ROOT"
 variant=$BLAS
 [ "$THREADS" = 1 ] && variant=$BLAS-threads
 if [ -z "$PREFIX" ]; then
-    root_note
+    # the environment variable is said, so that it is not forgotten in a profile
+    [ -z "$ROOT_NOTE" ] || echo "$ROOT_NOTE" >&2
     PREFIX=$INSTALL_ROOT/$SOCLE_NAME-$variant
     if [ "$ASK" = 1 ] && [ -t 0 ]; then
         # -e: tab completion for paths, -r: backslashes as typed
@@ -159,14 +165,21 @@ fi
 if [ "$DRY_RUN" = 0 ]; then
     for tool in mpicc mpif90 cmake python3; do
         command -v "$tool" >/dev/null 2>&1 \
-            || die "no $tool on the PATH: load the environment first (petsc-slepc/<variant>, see --help)"
+            || die "no $tool on the PATH: load the environment first (petsc-slepc/<arch>/<version>, see --help)"
     done
-    # built with its own older libraries and Python packages on the paths, the new install could
-    # take them for its own
-    case ":${LD_LIBRARY_PATH:-}:${PYTHONPATH:-}:" in
-        *":$PREFIX/lib:"*) die "$PREFIX is loaded (LD_LIBRARY_PATH, PYTHONPATH): module purge, then load" \
-                               "the modulefile of the checkout, $ROOT/modulefiles" ;;
-    esac
+    # The loaded modulefile puts its install on the paths: off them here, else the build could take
+    # the libraries and Python packages of a former install
+    for name in LD_LIBRARY_PATH PYTHONPATH PKG_CONFIG_PATH; do
+        paths=:${!name:-}:
+        for prefix in "$PREFIX" "$MODULE_PREFIX"; do
+            [ -n "$prefix" ] || continue
+            for dir in "$prefix/lib" "$prefix/lib/pkgconfig"; do
+                while [[ "$paths" == *":$dir:"* ]]; do paths=${paths/":$dir:"/:}; done
+            done
+        done
+        paths=${paths#:}
+        export "$name=${paths%:}"
+    done
 fi
 
 case "$BLAS" in
@@ -180,7 +193,7 @@ case "$BLAS" in
             layer=gnu_thread
         fi
         if [ "$DRY_RUN" = 0 ]; then
-            [ -n "${MKLROOT:-}" ] || die "MKLROOT is not set: load the MKL modules (petsc-slepc/$SOCLE_NAME-$variant) or export it"
+            [ -n "${MKLROOT:-}" ] || die "MKLROOT is not set: load the MKL modules (petsc-slepc/$SOCLE_NAME/$variant) or export it"
             for lib in gf_lp64 $layer core scalapack_lp64 blacs_openmpi_lp64; do
                 ls "$MKLROOT"/lib/libmkl_"$lib".so* "$MKLROOT"/lib/intel64/libmkl_"$lib".so* >/dev/null 2>&1 \
                     || die "no libmkl_$lib.so under $MKLROOT/lib[/intel64]"
@@ -237,5 +250,4 @@ grep -E "^BLASLAPACK_LIB|^SCALAPACK_LIB|^PETSC_OPENMP|OPENMP" "$PREFIX/lib/petsc
 ldd "$PREFIX/lib/libpetsc.so" | grep -iE "mkl|openblas|scalapack" || true
 { [ -d "$PREFIX/lib/petsc4py" ] && [ -d "$PREFIX/lib/slepc4py" ]; } \
     || die "petsc4py or slepc4py missing in $PREFIX/lib"
-echo "its modulefile: $ROOT/modulefiles/deploy.sh $(dirname "$PREFIX")"
 echo "done: export PETSC_DIR=$PREFIX PETSC_ARCH= SLEPC_DIR=$PREFIX PYTHONPATH=$PREFIX/lib:\$PYTHONPATH"

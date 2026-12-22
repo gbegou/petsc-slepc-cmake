@@ -1,0 +1,4 @@
+#%Module######################################################################
+set CURRENT_MODULE_VERSION [file tail $ModulesCurrentModulefile]
+# sourced, not loaded: one module, undone whole at the unload (../.common)
+source [file dirname $ModulesCurrentModulefile]/.common

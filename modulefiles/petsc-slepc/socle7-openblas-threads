@@ -1,7 +1,0 @@
-#%Module
-# PETSc and SLEPc on a threaded OpenBLAS, with OpenMP
-set BLAS    openblas
-set THREADS 1
-# sourced, not loaded: one module, undone whole at the unload
-source [file dirname $ModulesCurrentModulefile]/.socle7
-source [file dirname $ModulesCurrentModulefile]/.common

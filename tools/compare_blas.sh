@@ -6,6 +6,7 @@ set -euo pipefail
 
 # ---- defaults: the installs of build_petsc_slepc.sh -----------------------------------
 INSTALL_ROOT=${PETSC_SLEPC_INSTALL_ROOT:-$HOME/Public/INSTALL/petsc-3.25-complex}
+[ -z "${PETSC_SLEPC_PREFIX:-}" ] || INSTALL_ROOT=$(dirname "$PETSC_SLEPC_PREFIX")   # the loaded modulefile's
 SOCLE_NAME=${PETSC_SLEPC_TOOLCHAIN:-socle7}
 OPENBLAS_PREFIX=""
 MKL_PREFIX=""
@@ -33,7 +34,7 @@ times each, on the same ranks, and compare the best of the repeats: MUMPS's anal
 (MatLUFactorSym), factorizations (MatLUFactorNum), solves (MatSolve) and the wall time; the
 solutions of both must agree. One thread per rank (OMP/MKL/OPENBLAS_NUM_THREADS=1). Needs
 python3 with numpy and mpi4py, and MKL's libraries: load the MKL install's modulefile first
-(petsc-slepc/socle7-mkl), each run puts its own install before it. Run on a compute node (salloc/sbatch).
+(petsc-slepc/socle7/mkl), each run puts its own install before it. Run on a compute node (salloc/sbatch).
 
 Installs:
   --openblas-prefix DIR  the OpenBLAS install (default: INSTALL_ROOT/SOCLE_NAME-openblas)

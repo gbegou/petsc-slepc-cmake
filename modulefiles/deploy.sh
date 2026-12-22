@@ -1,74 +1,78 @@
 #!/bin/bash
-# Copy the modulefiles of petsc-slepc-cmake next to the installs, so that they load without the
-# checkout. A modulefile finds its install from its own place, hence the fixed layout:
-#   <install root>/<variant>                          an install (tools/build_petsc_slepc.sh)
-#   <install root>/modulefiles/petsc-slepc/<variant>  its modulefile
+#
+# Install the petsc-slepc modulefiles into a destination directory.
+#
 set -euo pipefail
 
-DEFAULT_ROOT=${PETSC_SLEPC_INSTALL_ROOT:-$HOME/Public/INSTALL/petsc-3.25-complex}
+# --- Default destination: next to the installs -----------------------------
+DEFAULT_DEST="${PETSC_SLEPC_INSTALL_ROOT:-$HOME/Public/INSTALL/petsc-3.25-complex}/modulefiles"
 
 usage() {
     cat <<EOF
-Usage: $(basename "$0") [INSTALL_ROOT]
+Usage: $(basename "$0") [DEST]
 
-Copy the modulefiles of the variants installed in INSTALL_ROOT into INSTALL_ROOT/modulefiles.
-The modulefile of a variant that is not installed (any more) is removed from there. Run it again
-after each new install.
+Copy the petsc-slepc modulefiles (the 'petsc-slepc' directory next to this script)
+into DEST. The installs are next to DEST: the module petsc-slepc/<arch>/<version>
+is that of <DEST's parent>/<arch>-<version>, built before or after.
 
-INSTALL_ROOT is the first argument, else it is asked (Enter: $DEFAULT_ROOT,
-from \$PETSC_SLEPC_INSTALL_ROOT when set, else under \$HOME).
+The destination is chosen in this order:
+  1. DEST, if given as the first argument
+  2. an interactive prompt, defaulting to:
+       $DEFAULT_DEST
+     (\$PETSC_SLEPC_INSTALL_ROOT/modulefiles when that variable is set)
 
-  -h, --help    this help
+Options:
+  -h, --help    Show this help and exit
 EOF
 }
-die() { echo "$(basename "$0"): $*" >&2; exit 1; }
 
+# --- Parse arguments ---------------------------------------------------------
 case "${1:-}" in
-    -h|--help) usage; exit 0 ;;
-    -*)        usage >&2; die "unknown option '$1'" ;;
+    -h|--help)
+        usage
+        exit 0
+        ;;
+    -*)
+        echo "Error: unknown option '$1'." >&2
+        usage >&2
+        exit 1
+        ;;
 esac
-[ $# -le 1 ] || { usage >&2; die "one directory at most"; }
 
-ROOT=${1:-}
-if [ -z "$ROOT" ]; then
-    if [ -t 0 ]; then
-        # -e: tab completion for paths, -r: backslashes as typed
-        read -r -e -p "Install root [default: $DEFAULT_ROOT]: " ROOT || true
-    fi
-    ROOT=${ROOT:-$DEFAULT_ROOT}
+# --- Choose the destination --------------------------------------------------
+if [ -n "${1:-}" ]; then
+    DEST="$1"
+else
+    # -e: tab completion for paths, -r: keep backslashes as typed
+    read -r -e -p "Enter destination path [default: $DEFAULT_DEST]: " DEST || true
+    DEST="${DEST:-$DEFAULT_DEST}"
 fi
-ROOT=${ROOT/#\~/$HOME}
-[ -d "$ROOT" ] || die "$ROOT: no such directory (the parent of the installs)"
-ROOT=$(cd "$ROOT" && pwd)
 
-SOURCE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/petsc-slepc
-DEST=$ROOT/modulefiles/petsc-slepc
+# Expand a leading '~' (not done automatically for typed input)
+DEST="${DEST/#\~/$HOME}"
 
-deployed=0
-for file in "$SOURCE"/*; do
-    variant=$(basename "$file")
-    if [ -e "$ROOT/$variant/include/slepcversion.h" ]; then
-        mkdir -p "$DEST"
-        cp "$file" "$DEST/$variant"
-        echo "deployed:      petsc-slepc/$variant"
-        deployed=$((deployed + 1))
-    elif [ -f "$DEST/$variant" ]; then
-        rm "${DEST:?}/${variant:?}"
-        echo "removed:       petsc-slepc/$variant (no install in $ROOT/$variant)"
-    else
-        echo "not installed: $variant"
-    fi
-done
-[ "$deployed" -gt 0 ] || die "no install in $ROOT: build one with tools/build_petsc_slepc.sh"
-# the shared files: .common and the toolchains' (.socle7)
-for file in "$SOURCE"/.[!.]*; do
-    cp "$file" "$DEST/"
-done
+# --- Copy ----------------------------------------------------------------------
+SOURCE="$(cd "$(dirname "$0")" && pwd)/petsc-slepc"
+mkdir -p "$DEST"
+if command -v rsync >/dev/null 2>&1; then
+    # Mirror: files removed from the source are also removed from DEST/petsc-slepc
+    rsync -av --delete "$SOURCE/" "$DEST/petsc-slepc/"
+else
+    echo "Warning: rsync not found, falling back to cp." >&2
+    echo "         Files removed from the source will remain in the destination." >&2
+    cp -rv "$SOURCE" "$DEST/"
+fi
 
-echo
-echo "To load one:"
+DEST_ABS="$(cd "$DEST" && pwd)"
+echo "Copied $SOURCE to $DEST_ABS/petsc-slepc"
+
+# --- Next step hint ------------------------------------------------------------
 case ":${MODULEPATH:-}:" in
-    *":$ROOT/modulefiles:"*) ;;
-    *) echo "  module use $ROOT/modulefiles" ;;
+    *":$DEST_ABS:"*)
+        ;;
+    *)
+        echo
+        echo "To make these modulefiles available, run:"
+        echo "    module use $DEST_ABS"
+        ;;
 esac
-echo "  module load petsc-slepc/<variant>"

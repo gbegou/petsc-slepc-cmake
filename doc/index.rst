@@ -31,11 +31,11 @@ Short version
 
    git clone https://github.com/gbegou/petsc-slepc-cmake.git
    cd petsc-slepc-cmake
-   module purge; module use modulefiles
-   module load petsc-slepc/socle7-mkl-threads   # the toolchain, CMake and MKL
+   modulefiles/deploy.sh                        # asks where: <install root>/modulefiles
+   module use <install root>/modulefiles
+   module load petsc-slepc/socle7/mkl-threads   # the toolchain, CMake, MKL, the install's paths
    tools/build_petsc_slepc.sh -n                # dry run: the settings and the commands
-   tools/build_petsc_slepc.sh                   # asks for the install directory
-   modulefiles/deploy.sh                        # the modulefile, next to the install
+   tools/build_petsc_slepc.sh                   # builds, installs where the module says
 
 The script fetches the submodules, configures this CMake project from scratch, then builds and
 installs PETSc and SLEPc: about 30 minutes, on a compute node. A project then loads the deployed

@@ -1,7 +1,0 @@
-#%Module
-# PETSc and SLEPc on MKL's sequential layer
-set BLAS    mkl
-set THREADS 0
-# sourced, not loaded: one module, undone whole at the unload
-source [file dirname $ModulesCurrentModulefile]/.socle7
-source [file dirname $ModulesCurrentModulefile]/.common

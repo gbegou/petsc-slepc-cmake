@@ -1,0 +1,19 @@
+#%Module######################################################################
+# petsc-slepc on socle-cfd 7: the modules that build PETSc and SLEPc and that their runs need.
+# A Tcl list in braces, one item a line (no comment inside the braces: a word there is an item).
+set CURRENT_MODULE_DEPENDS {
+    socle-cfd/7.0-gnu850-ompi502
+    cmake/3.29.3
+}
+# MKL alone (MKLROOT), not the intel module: CMake would find its Intel MPI
+if {[string match "mkl*" $CURRENT_MODULE_VERSION]} {
+    lappend CURRENT_MODULE_DEPENDS \
+        intel/25.1.0-src/tbb \
+        intel/25.1.0-src/compiler-rt \
+        intel/25.1.0-src/mkl/2025.1
+}
+
+set CURRENT_MODULE_ARCH [file tail [file dirname [file normalize [info script]]]]
+
+# sourced, not loaded: one module with the version's file
+source [file dirname [file normalize [info script]]]/../.common
