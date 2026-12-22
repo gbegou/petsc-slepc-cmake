@@ -141,9 +141,8 @@ A module is ``petsc-slepc/<arch>/<version>-complex-<variant>``: the architecture
 * sets the environment of the install (:ref:`using-an-install`), with one thread per MPI rank
   (:doc:`threads`).
 
-``module load ...`` leaves the install out of the environment, to build it: a
-former install on the paths could be taken by the new build. Without it, the module does the same
-whether the install exists or not, and says at the load when it is not there yet.
+The same module builds the install, then uses it: it sets the same things whether the install
+exists or not, and says at the load when it is not there yet.
 
 ``modulefiles/deploy.sh [DEST]`` copies the modulefiles into a directory, by default
 ``<install root>/petsc-slepc/modulefiles``, and names them after the version of
