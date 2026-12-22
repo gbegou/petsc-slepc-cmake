@@ -9,18 +9,14 @@ set -euo pipefail
 # ---- defaults: those of the loaded modulefile, if any ------------------------------------------
 BLAS=${PETSC_SLEPC_BLAS:-}
 SOCLE_NAME=${PETSC_SLEPC_TOOLCHAIN:-socle7}
-# The install root: the loaded modulefile's (deployed, not the checkout's), else
-# PETSC_SLEPC_INSTALL_ROOT when set (e.g. a scratch filesystem), else under $HOME
+# The install root: the loaded modulefile's (deployed, not the checkout's), else, looked for when
+# it is needed, default_install_root's (install_root.sh)
+# shellcheck source=tools/install_root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/install_root.sh"
+INSTALL_ROOT=""
 MODULE_PREFIX=${PETSC_SLEPC_PREFIX:-}
 if [ -n "$MODULE_PREFIX" ] && [ ! -e "$(dirname "$MODULE_PREFIX")/tools/build_petsc_slepc.sh" ]; then
     INSTALL_ROOT=$(dirname "$MODULE_PREFIX")
-    ROOT_NOTE=""
-elif [ -n "${PETSC_SLEPC_INSTALL_ROOT:-}" ]; then
-    INSTALL_ROOT=$PETSC_SLEPC_INSTALL_ROOT
-    ROOT_NOTE="note: install root from the environment variable PETSC_SLEPC_INSTALL_ROOT=$INSTALL_ROOT"
-else
-    INSTALL_ROOT=$HOME/Public/INSTALL/petsc-3.25-complex
-    ROOT_NOTE=""
 fi
 PREFIX=""
 BUILD=""
@@ -56,9 +52,10 @@ build, which gives the environment, the BLAS, the threads and the install direct
   --no-threads           sequential: mkl_sequential (or the OpenBLAS found), no OpenMP
   --prefix DIR           install directory; without it, asked (Enter: the default
                            INSTALL_ROOT/SOCLE_NAME-BLAS)
-  --install-root DIR     parent of the default prefix (default: $INSTALL_ROOT;
-                           the loaded modulefile's, else \$PETSC_SLEPC_INSTALL_ROOT, else
-                           \$HOME/Public/INSTALL/petsc-3.25-complex)
+  --install-root DIR     parent of the default prefix (default: the
+                           loaded modulefile's, else \$PETSC_SLEPC_INSTALL_ROOT, else
+                           \$HOME/Public/INSTALL/petsc-<version>-complex, <version> that
+                           of external/petsc)
   --socle-name NAME      name of the toolchain in the default prefix (default: $SOCLE_NAME)
   --build-dir DIR        CMake build directory (default: build-petsc-VARIANT in the
                            checkout)
@@ -97,8 +94,8 @@ while [ $# -gt 0 ]; do
         --blas=*)        BLAS=${1#*=}; shift ;;
         --prefix)        PREFIX=${2:?--prefix needs a directory}; shift 2 ;;
         --prefix=*)      PREFIX=${1#*=}; shift ;;
-        --install-root)  INSTALL_ROOT=${2:?--install-root needs a directory}; ROOT_NOTE=""; shift 2 ;;
-        --install-root=*) INSTALL_ROOT=${1#*=}; ROOT_NOTE=""; shift ;;
+        --install-root)  INSTALL_ROOT=${2:?--install-root needs a directory}; shift 2 ;;
+        --install-root=*) INSTALL_ROOT=${1#*=}; shift ;;
         --socle-name)    SOCLE_NAME=${2:?--socle-name needs a name}; shift 2 ;;
         --socle-name=*)  SOCLE_NAME=${1#*=}; shift ;;
         --threads)       THREADS=1; shift ;;
@@ -136,8 +133,7 @@ cd "$ROOT"
 variant=$BLAS
 [ "$THREADS" = 1 ] && variant=$BLAS-threads
 if [ -z "$PREFIX" ]; then
-    # the environment variable is said, so that it is not forgotten in a profile
-    [ -z "$ROOT_NOTE" ] || echo "$ROOT_NOTE" >&2
+    [ -n "$INSTALL_ROOT" ] || INSTALL_ROOT=$(default_install_root)
     PREFIX=$INSTALL_ROOT/$SOCLE_NAME-$variant
     if [ "$ASK" = 1 ] && [ -t 0 ]; then
         # -e: tab completion for paths, -r: backslashes as typed

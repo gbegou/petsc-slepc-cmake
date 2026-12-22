@@ -65,9 +65,10 @@ Options
    when threaded). A relative directory is taken from where the script was started. An
    existing PETSc there is overwritten, and the script says so.
 ``--install-root DIR``
-   The parent of the default prefix. Default:
+   The parent of the default prefix. Default: the one of the loaded modulefile, else
    ``$PETSC_SLEPC_INSTALL_ROOT`` when that variable is set (a scratch or shared filesystem
-   where the home directory is small), else ``$HOME/Public/INSTALL/petsc-3.25-complex``.
+   where the home directory is small), else ``$HOME/Public/INSTALL/petsc-<version>-complex``, with
+   the version (3.25) read in the pinned commit of ``external/petsc``, fetched if it is not there.
    When the default comes from ``PETSC_SLEPC_INSTALL_ROOT``, the script says so, so that a
    variable set in a profile is not forgotten.
 ``--socle-name NAME``

@@ -4,9 +4,6 @@
 #
 set -euo pipefail
 
-# --- Default destination: next to the installs -----------------------------
-DEFAULT_DEST="${PETSC_SLEPC_INSTALL_ROOT:-$HOME/Public/INSTALL/petsc-3.25-complex}/modulefiles"
-
 usage() {
     cat <<EOF
 Usage: $(basename "$0") [DEST]
@@ -17,9 +14,10 @@ is that of <DEST's parent>/<arch>-<version>, built before or after.
 
 The destination is chosen in this order:
   1. DEST, if given as the first argument
-  2. an interactive prompt, defaulting to:
-       $DEFAULT_DEST
-     (\$PETSC_SLEPC_INSTALL_ROOT/modulefiles when that variable is set)
+  2. an interactive prompt, defaulting to \$PETSC_SLEPC_INSTALL_ROOT/modulefiles
+     when that variable is set, else to
+       \$HOME/Public/INSTALL/petsc-<version>-complex/modulefiles
+     (<version>: that of external/petsc)
 
 Options:
   -h, --help    Show this help and exit
@@ -43,6 +41,10 @@ esac
 if [ -n "${1:-}" ]; then
     DEST="$1"
 else
+    # next to the installs of the build script
+    # shellcheck source=tools/install_root.sh
+    source "$(dirname "${BASH_SOURCE[0]}")/../tools/install_root.sh"
+    DEFAULT_DEST="$(default_install_root)/modulefiles"
     # -e: tab completion for paths, -r: keep backslashes as typed
     read -r -e -p "Enter destination path [default: $DEFAULT_DEST]: " DEST || true
     DEST="${DEST:-$DEFAULT_DEST}"

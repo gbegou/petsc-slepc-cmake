@@ -5,7 +5,9 @@
 set -euo pipefail
 
 # ---- defaults: the installs of build_petsc_slepc.sh -----------------------------------
-INSTALL_ROOT=${PETSC_SLEPC_INSTALL_ROOT:-$HOME/Public/INSTALL/petsc-3.25-complex}
+# shellcheck source=tools/install_root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/install_root.sh"
+INSTALL_ROOT=""     # default_install_root's (install_root.sh), looked for when it is needed
 [ -z "${PETSC_SLEPC_PREFIX:-}" ] || INSTALL_ROOT=$(dirname "$PETSC_SLEPC_PREFIX")   # the loaded modulefile's
 SOCLE_NAME=${PETSC_SLEPC_TOOLCHAIN:-socle7}
 OPENBLAS_PREFIX=""
@@ -39,7 +41,8 @@ python3 with numpy and mpi4py, and MKL's libraries: load the MKL install's modul
 Installs:
   --openblas-prefix DIR  the OpenBLAS install (default: INSTALL_ROOT/SOCLE_NAME-openblas)
   --mkl-prefix DIR       the MKL install (default: INSTALL_ROOT/SOCLE_NAME-mkl)
-  --install-root DIR     (default: $INSTALL_ROOT)
+  --install-root DIR     (default: the loaded modulefile's, else \$PETSC_SLEPC_INSTALL_ROOT, else
+                           \$HOME/Public/INSTALL/petsc-<version>-complex)
   --socle-name NAME      (default: $SOCLE_NAME)
   --env FILE             a file to source first (repeatable)
 
@@ -101,11 +104,8 @@ if [ -n "$MATRIX" ]; then
     [ -f "$MATRIX" ] || die "no matrix file $MATRIX"
     case "$MATRIX" in /*) ;; *) MATRIX=$PWD/$MATRIX ;; esac
 fi
-# The default install root came from the environment: said, so that the variable is not forgotten
 if [ -z "$OPENBLAS_PREFIX" ] || [ -z "$MKL_PREFIX" ]; then
-    if [ -n "${PETSC_SLEPC_INSTALL_ROOT:-}" ] && [ "$INSTALL_ROOT" = "$PETSC_SLEPC_INSTALL_ROOT" ]; then
-        echo "note: install root from the environment variable PETSC_SLEPC_INSTALL_ROOT=$PETSC_SLEPC_INSTALL_ROOT" >&2
-    fi
+    [ -n "$INSTALL_ROOT" ] || INSTALL_ROOT=$(default_install_root)
 fi
 OPENBLAS_PREFIX=${OPENBLAS_PREFIX:-$INSTALL_ROOT/$SOCLE_NAME-openblas}
 MKL_PREFIX=${MKL_PREFIX:-$INSTALL_ROOT/$SOCLE_NAME-mkl}
