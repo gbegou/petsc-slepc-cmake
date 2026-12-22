@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 370" role="img" aria-label="The thread variables and the libraries that read them. MUMPS and PETSc, built with OpenMP, read OMP_NUM_THREADS. MKL's threaded layer reads MKL_NUM_THREADS, or OMP_NUM_THREADS when it is unset. OpenBLAS reads OPENBLAS_NUM_THREADS, or OMP_NUM_THREADS when it is unset. A sequential BLAS reads none. Set all three to the same value T." font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 370" role="img" aria-label="The thread variables and the libraries that read them. MUMPS and PETSc, built with OpenMP, read OMP_NUM_THREADS. MKL's threaded layer reads MKL_NUM_THREADS, or OMP_NUM_THREADS when it is unset. OpenBLAS built with pthreads reads OPENBLAS_NUM_THREADS, or OMP_NUM_THREADS when it is unset; built with OpenMP, it reads OMP_NUM_THREADS only. A sequential BLAS reads none. Set all three to the same value T." font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
 <defs>
 <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#52514e"/></marker>
 </defs>
@@ -17,7 +17,7 @@
 <text x="574" y="189" font-size="11" fill="#52514e">reads MKL_NUM_THREADS, else OMP_NUM_THREADS</text>
 <rect x="560" y="240" width="400" height="50" fill="#eaf2fc" stroke="#2a78d6" rx="6" stroke-width="1.5"/>
 <text x="574" y="261" font-size="13" fill="#2a78d6" font-weight="bold">OpenBLAS</text>
-<text x="574" y="279" font-size="11" fill="#52514e">reads OPENBLAS_NUM_THREADS, else OMP_NUM_THREADS</text>
+<text x="574" y="279" font-size="11" fill="#52514e">pthreads build: as drawn; OpenMP build: OMP_NUM_THREADS only</text>
 <line x1="282" y1="85" x2="556" y2="85" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
 <line x1="282" y1="175" x2="556" y2="175" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>
 <line x1="282" y1="265" x2="556" y2="265" stroke="#52514e" stroke-width="1.5" marker-end="url(#arrow)"/>

@@ -26,8 +26,8 @@ Each library reads its own variable:
 
 .. figure:: _static/diagrams/threads_variables.svg
    :alt: OMP_NUM_THREADS is read by MUMPS and PETSc; MKL's threaded layer reads
-         MKL_NUM_THREADS, else OMP_NUM_THREADS; OpenBLAS reads OPENBLAS_NUM_THREADS, else
-         OMP_NUM_THREADS; a sequential BLAS reads none.
+         MKL_NUM_THREADS, else OMP_NUM_THREADS; OpenBLAS built with pthreads reads
+         OPENBLAS_NUM_THREADS, else OMP_NUM_THREADS; built with OpenMP, OMP_NUM_THREADS only; a sequential BLAS reads none.
    :width: 100%
 
    Thread variables and their readers.
@@ -44,12 +44,22 @@ Each library reads its own variable:
    * - MKL, threaded layer (``mkl_gnu_thread``)
      - ``MKL_NUM_THREADS``
      - ``OMP_NUM_THREADS``
-   * - OpenBLAS
+   * - OpenBLAS, pthreads build
      - ``OPENBLAS_NUM_THREADS``
      - ``OMP_NUM_THREADS``
+   * - OpenBLAS, OpenMP build (measured on 0.3.26)
+     - ``OMP_NUM_THREADS``
+     -
    * - a sequential BLAS (``mkl_sequential``, the reference BLAS)
      - none
      -
+
+With several threads per rank, take the OpenMP build of OpenBLAS. MUMPS calls the BLAS from OpenMP
+threads, and a pthreads build adds threads of its own that compete with them: with the same
+threaded PETSc and OpenBLAS 0.3.26, on 20,480 unknowns and a virtual machine of 4 cores, 4
+threads made MUMPS's factorization 2.8 times faster than one with the OpenMP build, and 2.9 times
+slower with the pthreads build. A distribution may switch from one to the other when a package is
+installed (seen on Ubuntu, with its alternatives for ``libopenblas.so.0``).
 
 Hence the three variables, set to the same number. ``OMP_NUM_THREADS`` alone would leave MKL at
 the value of ``MKL_NUM_THREADS`` when an environment sets it, and ``MKL_NUM_THREADS`` alone
