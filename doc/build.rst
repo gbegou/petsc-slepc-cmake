@@ -24,7 +24,7 @@ script's defaults (:ref:`modulefiles`):
 .. code-block:: bash
 
    modulefiles/deploy.sh                             # once; asks where (Enter: default)
-   module use <install root>/modulefiles
+   module use <install root>/petsc-3.25-complex/modulefiles
    module purge
    module load petsc-slepc/socle7/mkl-threads        # "not installed yet"
    tools/build_petsc_slepc.sh -n                     # dry run: the settings and commands
@@ -60,17 +60,18 @@ Options
    found), no OpenMP. A threaded install runs one thread per rank as well as a sequential one
    when the thread variables are 1 (:doc:`threads`).
 ``--prefix DIR``
-   The install directory. Without it, the script asks (Enter takes the default
-   ``INSTALL_ROOT/SOCLE_NAME-<variant>``, with ``<variant>`` the BLAS, followed by ``-threads``
-   when threaded). A relative directory is taken from where the script was started. An
+   The install directory. Without it, the script asks. Enter takes the default: the directory of
+   the loaded modulefile, else ``INSTALL_ROOT/petsc-<version>-complex/SOCLE_NAME-<variant>``, with
+   ``<variant>`` the BLAS, followed by ``-threads`` when threaded. The script stops when the
+   loaded modulefile is that of another version of PETSc than ``external/petsc``. A relative directory is taken from where the script was started. An
    existing PETSc there is overwritten, and the script says so.
 ``--install-root DIR``
-   The parent of the default prefix. Default: the one of the loaded modulefile, else
-   ``$PETSC_SLEPC_INSTALL_ROOT`` when that variable is set (a scratch or shared filesystem
-   where the home directory is small), else ``$HOME/Public/INSTALL/petsc-<version>-complex``, with
-   the version (3.25) read in the pinned commit of ``external/petsc``, fetched if it is not there.
-   When the default comes from ``PETSC_SLEPC_INSTALL_ROOT``, the script says so, so that a
-   variable set in a profile is not forgotten.
+   The directory that holds ``petsc-<version>-complex``, itself the parent of the installs of
+   that version. Default: ``$PETSC_SLEPC_INSTALL_ROOT`` when that variable is set (a scratch or
+   shared filesystem where the home directory is small), else ``$HOME/Public/INSTALL``. The version
+   (3.25) is read in the pinned commit of ``external/petsc``, fetched if it is not there: a new
+   PETSc goes into a new directory. When the default comes from ``PETSC_SLEPC_INSTALL_ROOT``,
+   the script says so, so that a variable set in a profile is not forgotten.
 ``--socle-name NAME``
    The name of the toolchain in the default prefix (default: the loaded modulefile's, else
    ``socle7``).
@@ -120,7 +121,7 @@ same way: :ref:`cmake-downloads` lists the CMake side.
 Modulefiles
 -----------
 
-``petsc-slepc/<arch>/<version>`` is the module of the install ``<install root>/<arch>-<version>``:
+``petsc-slepc/<arch>/<version>`` is the module of the install ``<arch>-<version>``:
 the architecture is the toolchain (``socle7``), and the version is the variant, ``mkl-threads``,
 ``mkl``, ``openblas-threads`` or ``openblas``. The same module builds and runs:
 
@@ -133,12 +134,12 @@ the architecture is the toolchain (``socle7``), and the version is the variant, 
 It does so whether the install exists or not, and says at the load when it is not there yet.
 
 ``modulefiles/deploy.sh [DEST]`` copies the modulefiles into a directory, by default
-``<install root>/modulefiles``, with the install root of the build script. The installs are next to
-that directory: a module finds its own from the place of its file. The modulefiles can be deployed
+``<install root>/petsc-<version>-complex/modulefiles`` (the install root of the build script).
+The installs are next to that directory: a module finds its own from the place of its file. The modulefiles can be deployed
 before or after a build, and need it again only when they change. Loaded from the checkout,
 the modulefiles give the environment of the build, and the script then installs in its default
-directory. Each install root has its own modulefiles, so that a new PETSc in a new root leaves the
-former one as it was.
+directory. Each version of PETSc has its own modulefiles, so that a new one leaves the former
+as it was.
 
 Another toolchain is another directory next to ``socle7``: its ``.common`` lists the modules, and it
 holds one file per version, all the same.

@@ -9,14 +9,16 @@ set -euo pipefail
 # ---- defaults: those of the loaded modulefile, if any ------------------------------------------
 BLAS=${PETSC_SLEPC_BLAS:-}
 SOCLE_NAME=${PETSC_SLEPC_TOOLCHAIN:-socle7}
-# The install root: the loaded modulefile's (deployed, not the checkout's), else, looked for when
-# it is needed, default_install_root's (install_root.sh)
+# The directory of the installs of this version of PETSc: the loaded modulefile's (deployed, not the
+# checkout's), else, looked for when it is needed, petsc-<version>-complex in the install root
+# (default_install_root, install_root.sh)
 # shellcheck source=tools/install_root.sh
 source "$(dirname "${BASH_SOURCE[0]}")/install_root.sh"
 INSTALL_ROOT=""
+VERSION_ROOT=""
 MODULE_PREFIX=${PETSC_SLEPC_PREFIX:-}
 if [ -n "$MODULE_PREFIX" ] && [ ! -e "$(dirname "$MODULE_PREFIX")/tools/build_petsc_slepc.sh" ]; then
-    INSTALL_ROOT=$(dirname "$MODULE_PREFIX")
+    VERSION_ROOT=$(dirname "$MODULE_PREFIX")
 fi
 PREFIX=""
 BUILD=""
@@ -51,11 +53,12 @@ build, which gives the environment, the BLAS, the threads and the install direct
                            (1: one rank per core; doc/threads.rst)
   --no-threads           sequential: mkl_sequential (or the OpenBLAS found), no OpenMP
   --prefix DIR           install directory; without it, asked (Enter: the default
-                           INSTALL_ROOT/SOCLE_NAME-BLAS)
-  --install-root DIR     parent of the default prefix (default: the
-                           loaded modulefile's, else \$PETSC_SLEPC_INSTALL_ROOT, else
-                           \$HOME/Public/INSTALL/petsc-<version>-complex, <version> that
-                           of external/petsc)
+                           the loaded modulefile's, else
+                           INSTALL_ROOT/petsc-<version>-complex/SOCLE_NAME-BLAS,
+                           <version> that of external/petsc)
+  --install-root DIR     the parent of petsc-<version>-complex, in place of the
+                           loaded modulefile's directory (default:
+                           \$PETSC_SLEPC_INSTALL_ROOT, else \$HOME/Public/INSTALL)
   --socle-name NAME      name of the toolchain in the default prefix (default: $SOCLE_NAME)
   --build-dir DIR        CMake build directory (default: build-petsc-VARIANT in the
                            checkout)
@@ -94,8 +97,8 @@ while [ $# -gt 0 ]; do
         --blas=*)        BLAS=${1#*=}; shift ;;
         --prefix)        PREFIX=${2:?--prefix needs a directory}; shift 2 ;;
         --prefix=*)      PREFIX=${1#*=}; shift ;;
-        --install-root)  INSTALL_ROOT=${2:?--install-root needs a directory}; shift 2 ;;
-        --install-root=*) INSTALL_ROOT=${1#*=}; shift ;;
+        --install-root)  INSTALL_ROOT=${2:?--install-root needs a directory}; VERSION_ROOT=""; shift 2 ;;
+        --install-root=*) INSTALL_ROOT=${1#*=}; VERSION_ROOT=""; shift ;;
         --socle-name)    SOCLE_NAME=${2:?--socle-name needs a name}; shift 2 ;;
         --socle-name=*)  SOCLE_NAME=${1#*=}; shift ;;
         --threads)       THREADS=1; shift ;;
@@ -133,8 +136,15 @@ cd "$ROOT"
 variant=$BLAS
 [ "$THREADS" = 1 ] && variant=$BLAS-threads
 if [ -z "$PREFIX" ]; then
-    [ -n "$INSTALL_ROOT" ] || INSTALL_ROOT=$(default_install_root)
-    PREFIX=$INSTALL_ROOT/$SOCLE_NAME-$variant
+    [ -n "$VERSION_ROOT" ] || VERSION_ROOT=$(default_install_root "$INSTALL_ROOT")
+    # the modulefiles of a former PETSc: its install would be overwritten with this one
+    if [[ "${VERSION_ROOT##*/}" =~ ^petsc-([0-9.]+)-complex$ ]]; then
+        former=${BASH_REMATCH[1]}
+        version=$(petsc_version) || die "no version of PETSc in external/petsc"
+        [ "$former" = "$version" ] || die "external/petsc is PETSc $version and the loaded modulefile is that" \
+            "of PETSc $former ($VERSION_ROOT): deploy the modulefiles for $version and load one, or give --prefix"
+    fi
+    PREFIX=$VERSION_ROOT/$SOCLE_NAME-$variant
     if [ "$ASK" = 1 ] && [ -t 0 ]; then
         # -e: tab completion for paths, -r: backslashes as typed
         read -r -e -p "Install directory [default: $PREFIX]: " answer || true

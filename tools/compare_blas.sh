@@ -7,8 +7,9 @@ set -euo pipefail
 # ---- defaults: the installs of build_petsc_slepc.sh -----------------------------------
 # shellcheck source=tools/install_root.sh
 source "$(dirname "${BASH_SOURCE[0]}")/install_root.sh"
-INSTALL_ROOT=""     # default_install_root's (install_root.sh), looked for when it is needed
-[ -z "${PETSC_SLEPC_PREFIX:-}" ] || INSTALL_ROOT=$(dirname "$PETSC_SLEPC_PREFIX")   # the loaded modulefile's
+INSTALL_ROOT=""
+VERSION_ROOT=""     # petsc-<version>-complex in the install root (default_install_root, install_root.sh)
+[ -z "${PETSC_SLEPC_PREFIX:-}" ] || VERSION_ROOT=$(dirname "$PETSC_SLEPC_PREFIX")   # the loaded modulefile's
 SOCLE_NAME=${PETSC_SLEPC_TOOLCHAIN:-socle7}
 OPENBLAS_PREFIX=""
 MKL_PREFIX=""
@@ -39,10 +40,11 @@ python3 with numpy and mpi4py, and MKL's libraries: load the MKL install's modul
 (petsc-slepc/socle7/mkl), each run puts its own install before it. Run on a compute node (salloc/sbatch).
 
 Installs:
-  --openblas-prefix DIR  the OpenBLAS install (default: INSTALL_ROOT/SOCLE_NAME-openblas)
-  --mkl-prefix DIR       the MKL install (default: INSTALL_ROOT/SOCLE_NAME-mkl)
-  --install-root DIR     (default: the loaded modulefile's, else \$PETSC_SLEPC_INSTALL_ROOT, else
-                           \$HOME/Public/INSTALL/petsc-<version>-complex)
+  --openblas-prefix DIR  the OpenBLAS install (default: SOCLE_NAME-openblas in the directory
+                           of the loaded modulefile's install, else in
+                           INSTALL_ROOT/petsc-<version>-complex)
+  --mkl-prefix DIR       the MKL install (default: SOCLE_NAME-mkl, in the same directory)
+  --install-root DIR     (default: \$PETSC_SLEPC_INSTALL_ROOT, else \$HOME/Public/INSTALL)
   --socle-name NAME      (default: $SOCLE_NAME)
   --env FILE             a file to source first (repeatable)
 
@@ -75,7 +77,7 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --openblas-prefix) need "$1" "${2:-}"; OPENBLAS_PREFIX=$2; shift 2 ;;
         --mkl-prefix)      need "$1" "${2:-}"; MKL_PREFIX=$2; shift 2 ;;
-        --install-root)    need "$1" "${2:-}"; INSTALL_ROOT=$2; shift 2 ;;
+        --install-root)    need "$1" "${2:-}"; INSTALL_ROOT=$2; VERSION_ROOT=""; shift 2 ;;
         --socle-name)      need "$1" "${2:-}"; SOCLE_NAME=$2; shift 2 ;;
         --env)             need "$1" "${2:-}"; ENV_FILES+=("$2"); shift 2 ;;
         --np)              need "$1" "${2:-}"; NP=$2; shift 2 ;;
@@ -105,10 +107,10 @@ if [ -n "$MATRIX" ]; then
     case "$MATRIX" in /*) ;; *) MATRIX=$PWD/$MATRIX ;; esac
 fi
 if [ -z "$OPENBLAS_PREFIX" ] || [ -z "$MKL_PREFIX" ]; then
-    [ -n "$INSTALL_ROOT" ] || INSTALL_ROOT=$(default_install_root)
+    [ -n "$VERSION_ROOT" ] || VERSION_ROOT=$(default_install_root "$INSTALL_ROOT")
 fi
-OPENBLAS_PREFIX=${OPENBLAS_PREFIX:-$INSTALL_ROOT/$SOCLE_NAME-openblas}
-MKL_PREFIX=${MKL_PREFIX:-$INSTALL_ROOT/$SOCLE_NAME-mkl}
+OPENBLAS_PREFIX=${OPENBLAS_PREFIX:-$VERSION_ROOT/$SOCLE_NAME-openblas}
+MKL_PREFIX=${MKL_PREFIX:-$VERSION_ROOT/$SOCLE_NAME-mkl}
 case "$OUT" in /*) ;; *) OUT=$PWD/$OUT ;; esac
 
 echo "openblas:  $OPENBLAS_PREFIX"

@@ -31,8 +31,8 @@ Short version
 
    git clone https://github.com/gbegou/petsc-slepc-cmake.git
    cd petsc-slepc-cmake
-   modulefiles/deploy.sh                        # asks where: <install root>/modulefiles
-   module use <install root>/modulefiles
+   modulefiles/deploy.sh                        # asks where (Enter: next to the installs)
+   module use <install root>/petsc-3.25-complex/modulefiles
    module load petsc-slepc/socle7/mkl-threads   # the toolchain, CMake, MKL, the install's paths
    tools/build_petsc_slepc.sh -n                # dry run: the settings and the commands
    tools/build_petsc_slepc.sh                   # builds, installs where the module says

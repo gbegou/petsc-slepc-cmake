@@ -18,8 +18,8 @@ project can also embed this repository as a submodule to build PETSc with itself
 ```bash
 git clone https://github.com/gbegou/petsc-slepc-cmake.git
 cd petsc-slepc-cmake
-modulefiles/deploy.sh                        # asks where: <install root>/modulefiles
-module use <install root>/modulefiles
+modulefiles/deploy.sh                        # asks where (Enter: next to the installs)
+module use <install root>/petsc-3.25-complex/modulefiles
 module load petsc-slepc/socle7/mkl-threads   # the toolchain, CMake, MKL, the install's paths
 tools/build_petsc_slepc.sh -n                # dry run: the settings and the commands
 tools/build_petsc_slepc.sh                   # builds, installs where the module says
@@ -35,10 +35,11 @@ compute node.
   Open MPI, or the OpenBLAS CMake finds with ScaLAPACK downloaded.
 - Threaded without a modulefile that says otherwise (`--with-openmp`, MKL's `mkl_gnu_thread`), into `socle7-<blas>-threads`;
   `--no-threads` builds the sequential one into `socle7-<blas>`.
-- The default install directory is `$PETSC_SLEPC_INSTALL_ROOT/socle7-<blas>[-threads]`, with
-  `PETSC_SLEPC_INSTALL_ROOT` defaulting to `$HOME/Public/INSTALL/petsc-<version>-complex`, the
-  version being that of `external/petsc` (set it to a scratch or shared filesystem where the home
-  directory is small); `--prefix` gives another one.
+- The default install directory is that of the loaded modulefile, else
+  `<install root>/petsc-<version>-complex/socle7-<blas>[-threads]`. The version is that of
+  `external/petsc`, and the install root is `$PETSC_SLEPC_INSTALL_ROOT` (set it to a scratch or
+  shared filesystem where the home directory is small), else `$HOME/Public/INSTALL`. `--prefix`
+  gives another directory.
 - METIS and ParMETIS are downloaded from bitbucket.org by PETSc's configure. Where a proxy blocks
   bitbucket.org, download them elsewhere and give their directory with `--packages-dir DIR`:
 
@@ -56,7 +57,7 @@ The install holds the libraries, the headers and, in `<prefix>/lib`, petsc4py an
 use it, load its modulefile, the one that built it:
 
 ```bash
-module use <install root>/modulefiles
+module use <install root>/petsc-3.25-complex/modulefiles
 module load petsc-slepc/socle7/mkl-threads
 ```
 

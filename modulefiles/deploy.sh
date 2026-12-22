@@ -14,10 +14,10 @@ is that of <DEST's parent>/<arch>-<version>, built before or after.
 
 The destination is chosen in this order:
   1. DEST, if given as the first argument
-  2. an interactive prompt, defaulting to \$PETSC_SLEPC_INSTALL_ROOT/modulefiles
-     when that variable is set, else to
-       \$HOME/Public/INSTALL/petsc-<version>-complex/modulefiles
-     (<version>: that of external/petsc)
+  2. an interactive prompt, defaulting to
+       <install root>/petsc-<version>-complex/modulefiles
+     <install root> is \$PETSC_SLEPC_INSTALL_ROOT when set, else
+     \$HOME/Public/INSTALL; <version> is that of external/petsc
 
 Options:
   -h, --help    Show this help and exit
@@ -44,7 +44,7 @@ else
     # next to the installs of the build script
     # shellcheck source=tools/install_root.sh
     source "$(dirname "${BASH_SOURCE[0]}")/../tools/install_root.sh"
-    DEFAULT_DEST="$(default_install_root)/modulefiles"
+    DEFAULT_DEST="$(default_install_root "")/modulefiles"
     # -e: tab completion for paths, -r: keep backslashes as typed
     read -r -e -p "Enter destination path [default: $DEFAULT_DEST]: " DEST || true
     DEST="${DEST:-$DEFAULT_DEST}"

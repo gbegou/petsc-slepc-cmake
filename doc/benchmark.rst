@@ -47,7 +47,7 @@ Options of ``compare_blas.sh``
 
 Installs
    ``--openblas-prefix DIR`` and ``--mkl-prefix DIR`` (default
-   ``INSTALL_ROOT/SOCLE_NAME-openblas`` and ``INSTALL_ROOT/SOCLE_NAME-mkl``),
+   ``SOCLE_NAME-openblas`` and ``SOCLE_NAME-mkl`` in ``INSTALL_ROOT/petsc-<version>-complex``),
    ``--install-root DIR`` and ``--socle-name NAME``, as the build script. ``--env FILE`` sources a file first
    (repeatable). The script loads no module: load the modulefile of the MKL install first
    (:ref:`modulefiles`), whose MKL and Python both runs then find.
