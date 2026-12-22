@@ -64,6 +64,7 @@ Where to go
 * :doc:`cmake`: the CMake project used directly or embedded, its variables and targets.
 * :doc:`blas`: what the BLAS is for, MKL or OpenBLAS, measured times.
 * :doc:`threads`: MPI ranks, threads and the variables that set them.
+* :doc:`layouts`: ``tools/check_layouts.py``, the times of ranks and threads, and what slows them.
 * :doc:`mumps`: MUMPS as PETSc uses it: orderings, pivoting, working space, failures.
 * :doc:`benchmark`: ``tools/compare_blas.sh`` and ``tools/lu_bench.py``.
 
@@ -75,5 +76,6 @@ Where to go
    cmake
    blas
    threads
+   layouts
    mumps
    benchmark

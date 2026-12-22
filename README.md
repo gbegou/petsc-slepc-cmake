@@ -115,10 +115,16 @@ that only needs to find an install can copy `cmake/FindPETSc.cmake` and `cmake/F
 `tools/compare_blas.sh` runs `tools/lu_bench.py`, MUMPS's LU through petsc4py, with an MKL and an
 OpenBLAS install and compares their times.
 
+## Ranks and threads
+
+`tools/check_layouts.py` times an install on several layouts of MPI ranks and threads (dense
+products, sparse products, MUMPS, SLEPc, messages) and says what is wrong when they do not go
+faster: ranks on the same cores, threads not started, separate MPI worlds.
+
 ## Documentation
 
 https://gbegou.github.io/petsc-slepc-cmake/: the build, the CMake project, the BLAS and its
-measurements, ranks and threads, and MUMPS's orderings, pivoting and working space through
+measurements, ranks and threads and their check, and MUMPS's orderings, pivoting and working space through
 PETSc options. Built from `doc/` (`pip install --group doc`, then
 `python -m sphinx -W -b html doc doc/_build/html`).
 

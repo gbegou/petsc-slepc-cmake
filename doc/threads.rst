@@ -133,4 +133,5 @@ ranks itself, inside a Slurm allocation too. The commands ``srun --mpi=list`` an
 
 Wrong layouts do not fail, they run slowly: threads beyond the cores of a node, a rank bound to
 fewer cores than its threads, several ranks bound to the same cores, thread variables above 1
-with a sequential BLAS. ``--report-bindings`` and PETSc's ``-log_view`` show them.
+with a sequential BLAS. ``tools/check_layouts.py`` finds them (:doc:`layouts`), and
+``--report-bindings`` and PETSc's ``-log_view`` show them.

@@ -1,4 +1,4 @@
-# Settings of the Python tools (tools/lu_bench.py) and of the documentation; nothing here is a
+# Settings of the Python tools (tools/*.py) and of the documentation; nothing here is a
 # package
 [dependency-groups]
 # the documentation build (doc/, the GitHub Pages workflow): pip install --group doc (pip >= 25.1)

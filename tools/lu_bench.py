@@ -54,11 +54,12 @@ class Arguments(argparse.Namespace):
 
 
 def loaded_math_libraries() -> list[str]:
-    """The BLAS/LAPACK/ScaLAPACK/MUMPS libraries mapped into this process."""
+    """The BLAS/LAPACK/ScaLAPACK/MUMPS libraries mapped into this process, without those of the wheels
+    (numpy's own OpenBLAS, in ``site-packages``, or Debian's ``dist-packages``)."""
     pattern = re.compile(r"blas|lapack|mkl|openblas|blis|flame|mumps|scalapack|iomp|gomp")
     with open("/proc/self/maps") as maps:
         names = {line.split()[-1] for line in maps if line.rstrip().endswith((".so", *"0123456789"))}
-    return sorted(n for n in names if pattern.search(Path(n).name) and "site-packages" not in n)
+    return sorted(n for n in names if pattern.search(Path(n).name) and not re.search("(site|dist)-packages", n))
 
 
 def neighbours(reach: int) -> list[tuple[int, int]]:
