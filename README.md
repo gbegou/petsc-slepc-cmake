@@ -20,7 +20,7 @@ git clone https://github.com/gbegou/petsc-slepc-cmake.git
 cd petsc-slepc-cmake
 modulefiles/deploy.sh                        # asks where (Enter: next to the installs)
 module use <install root>/petsc-slepc/modulefiles
-LOAD_MODE=build module load petsc-slepc/socle7/3.25-complex-mkl-threads
+module load petsc-slepc/socle7/3.25-complex-mkl-threads
 tools/build_petsc_slepc.sh -n                # dry run: the settings and the commands
 tools/build_petsc_slepc.sh                   # builds, installs where the module says
 ```
@@ -54,7 +54,7 @@ compute node.
   (github.com) are still downloaded.
 
 The install holds the libraries, the headers and, in `<prefix>/lib`, petsc4py and slepc4py. To
-use it, load its modulefile, without `LOAD_MODE`:
+use it, load its modulefile, the one that built it:
 
 ```bash
 module use <install root>/petsc-slepc/modulefiles

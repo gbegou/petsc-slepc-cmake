@@ -33,7 +33,7 @@ Short version
    cd petsc-slepc-cmake
    modulefiles/deploy.sh                        # asks where (Enter: next to the installs)
    module use <install root>/petsc-slepc/modulefiles
-   LOAD_MODE=build module load petsc-slepc/socle7/3.25-complex-mkl-threads
+   module load petsc-slepc/socle7/3.25-complex-mkl-threads
    tools/build_petsc_slepc.sh -n                # dry run: the settings and the commands
    tools/build_petsc_slepc.sh                   # builds, installs where the module says
 

@@ -7,8 +7,8 @@
 #   The CURRENT_MODULE_* are Tcl variables, not environment variables: another project's
 #   modulefile can load this module, and its own CURRENT_MODULE_* are left alone.
 #
-#   LOAD_MODE=build: what builds the install (tools/build_petsc_slepc.sh, which installs in
-#   PETSC_SLEPC_PREFIX), without the install itself on the paths.
+#   The same module builds PETSc and SLEPc (tools/build_petsc_slepc.sh, which installs in
+#   PETSC_SLEPC_PREFIX) and runs with them: load it before the install exists, then use it.
 set COMMON_DIR [file dirname [file normalize [info script]]]
 set project    [file tail $COMMON_DIR]
 set ROOT       [file normalize $COMMON_DIR/../..]
@@ -27,15 +27,6 @@ proc ModulesHelp {} {
     puts stderr "Install: $PREFIX (built with petsc-slepc-cmake's tools/build_petsc_slepc.sh)."
 }
 
-# The mode of the load, recorded for the unload
-set LOAD_MODE "run"
-if {[module-info mode unload]} {
-    if {[info exists env(PETSC_SLEPC_LOAD_MODE)]} { set LOAD_MODE $env(PETSC_SLEPC_LOAD_MODE) }
-} elseif {[info exists env(LOAD_MODE)] && $env(LOAD_MODE) eq "build"} {
-    set LOAD_MODE "build"
-}
-setenv PETSC_SLEPC_LOAD_MODE $LOAD_MODE
-
 # One variant at a time
 conflict $project
 
@@ -51,14 +42,12 @@ setenv PETSC_SLEPC_THREADS   $THREADS
 
 # ---- the install: for a project's CMake (PETSC_ARCH is empty, an install made with --prefix has
 #      no architecture directory), and for the runs
-if {$LOAD_MODE ne "build"} {
-    setenv PETSC_DIR  $PREFIX
-    setenv PETSC_ARCH ""
-    setenv SLEPC_DIR  $PREFIX
-    prepend-path PKG_CONFIG_PATH $PREFIX/lib/pkgconfig
-    prepend-path PYTHONPATH      $PREFIX/lib
-    prepend-path LD_LIBRARY_PATH $PREFIX/lib
-}
+setenv PETSC_DIR  $PREFIX
+setenv PETSC_ARCH ""
+setenv SLEPC_DIR  $PREFIX
+prepend-path PKG_CONFIG_PATH $PREFIX/lib/pkgconfig
+prepend-path PYTHONPATH      $PREFIX/lib
+prepend-path LD_LIBRARY_PATH $PREFIX/lib
 
 # ---- one thread per MPI rank: unset, a threaded BLAS starts as many threads as cores in every
 #      rank. Several threads per rank: set them after the load
@@ -83,9 +72,6 @@ if {[module-info mode load]} {
     puts stderr "  -  version..... $VERSION"
     puts stderr "  -  arch........ $ARCH"
     puts stderr "  -  install..... $PREFIX"
-    if {$LOAD_MODE eq "build"} {
-        puts stderr "  -  mode........ build (the install is not on the paths)"
-    }
     set petsc [header_version $PREFIX/include/petscversion.h PETSC]
     set slepc [header_version $PREFIX/include/slepcversion.h SLEPC]
     if {$petsc ne "" && $slepc ne ""} {

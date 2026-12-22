@@ -26,11 +26,11 @@ script's defaults (:ref:`modulefiles`):
    modulefiles/deploy.sh                    # once per version of PETSc; asks where
    module use <install root>/petsc-slepc/modulefiles
    module purge
-   LOAD_MODE=build module load petsc-slepc/socle7/3.25-complex-mkl-threads
+   module load petsc-slepc/socle7/3.25-complex-mkl-threads
    tools/build_petsc_slepc.sh -n            # dry run: the settings and commands
    tools/build_petsc_slepc.sh               # asks for the directory (Enter: the module's)
-   module purge
-   module load petsc-slepc/socle7/3.25-complex-mkl-threads     # to use the install
+
+The module that is loaded then gives the new install, with nothing to load again.
 
 Without modules, set the environment by hand (``MKLROOT`` for MKL) and give the BLAS:
 ``tools/build_petsc_slepc.sh --blas mkl``.
@@ -141,7 +141,7 @@ A module is ``petsc-slepc/<arch>/<version>-complex-<variant>``: the architecture
 * sets the environment of the install (:ref:`using-an-install`), with one thread per MPI rank
   (:doc:`threads`).
 
-``LOAD_MODE=build module load ...`` leaves the install out of the environment, to build it: a
+``module load ...`` leaves the install out of the environment, to build it: a
 former install on the paths could be taken by the new build. Without it, the module does the same
 whether the install exists or not, and says at the load when it is not there yet.
 

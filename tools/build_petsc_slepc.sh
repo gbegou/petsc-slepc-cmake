@@ -34,7 +34,7 @@ from external/petsc and external/slepc with this repository's CMake project, and
 into PREFIX, in the current environment. Deploy the modulefiles once, then load the variant to
 build, which gives the environment, the BLAS, the threads and the install directory:
   modulefiles/deploy.sh; module use <the directory it names>
-  LOAD_MODE=build module load petsc-slepc/socle7/<version>-complex-mkl-threads
+  module load petsc-slepc/socle7/<version>-complex-mkl-threads
 
   --blas mkl|openblas    the BLAS/LAPACK (required without a modulefile)
                            mkl:      MKL's gfortran layer, sequential (mkl_gf_lp64,
@@ -78,7 +78,7 @@ Examples:
   $(basename "$0") --blas openblas --prefix /path/to/petsc-openblas -j 32
   $(basename "$0") --blas mkl --no-threads  # sequential (<version>-complex-mkl)
 
-Then, to use the install, load its modulefile without LOAD_MODE, or:
+Then, to use the install, its modulefile (the one loaded to build it) or:
   export PETSC_DIR=PREFIX PETSC_ARCH= SLEPC_DIR=PREFIX PYTHONPATH=PREFIX/lib:\$PYTHONPATH
 EOF
 }
@@ -162,7 +162,7 @@ if [ "$DRY_RUN" = 0 ]; then
         command -v "$tool" >/dev/null 2>&1 \
             || die "no $tool on the PATH: load the environment first (petsc-slepc/<arch>/<version>, see --help)"
     done
-    # Without LOAD_MODE=build, the modulefile puts its install on the paths: off them here, else the build could take
+    # The loaded modulefile puts its install on the paths: off them here, else the build could take
     # the libraries and Python packages of a former install
     for name in LD_LIBRARY_PATH PYTHONPATH PKG_CONFIG_PATH; do
         paths=:${!name:-}:
@@ -245,5 +245,5 @@ grep -E "^BLASLAPACK_LIB|^SCALAPACK_LIB|^PETSC_OPENMP|OPENMP" "$PREFIX/lib/petsc
 ldd "$PREFIX/lib/libpetsc.so" | grep -iE "mkl|openblas|scalapack" || true
 { [ -d "$PREFIX/lib/petsc4py" ] && [ -d "$PREFIX/lib/slepc4py" ]; } \
     || die "petsc4py or slepc4py missing in $PREFIX/lib"
-echo "done: load its modulefile (without LOAD_MODE), or:"
+echo "done: use it with its modulefile, or:"
 echo "  export PETSC_DIR=$PREFIX PETSC_ARCH= SLEPC_DIR=$PREFIX PYTHONPATH=$PREFIX/lib:\$PYTHONPATH"
