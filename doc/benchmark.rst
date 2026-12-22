@@ -2,7 +2,7 @@ Comparing two BLAS
 ==================
 
 ``tools/compare_blas.sh`` runs ``tools/lu_bench.py`` with two installs, by default the
-``socle7-openblas`` and ``socle7-mkl`` installs of the build script (:doc:`build`). It runs them
+``openblas`` and ``mkl`` installs of the build script (:doc:`build`). It runs them
 alternately and several times each, on the same ranks, with one thread per rank
 (``OMP_NUM_THREADS``, ``MKL_NUM_THREADS`` and ``OPENBLAS_NUM_THREADS`` at 1), and it tabulates
 the best times. Run it on a compute node:
@@ -47,7 +47,8 @@ Options of ``compare_blas.sh``
 
 Installs
    ``--openblas-prefix DIR`` and ``--mkl-prefix DIR`` (default
-   ``SOCLE_NAME-openblas`` and ``SOCLE_NAME-mkl`` in ``INSTALL_ROOT/petsc-<version>-complex``),
+   ``<version>-complex-openblas`` and ``<version>-complex-mkl`` in
+   ``INSTALL_ROOT/petsc-slepc/SOCLE_NAME``),
    ``--install-root DIR`` and ``--socle-name NAME``, as the build script. ``--env FILE`` sources a file first
    (repeatable). The script loads no module: load the modulefile of the MKL install first
    (:ref:`modulefiles`), whose MKL and Python both runs then find.

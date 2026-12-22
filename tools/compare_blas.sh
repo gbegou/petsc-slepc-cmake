@@ -8,8 +8,8 @@ set -euo pipefail
 # shellcheck source=tools/install_root.sh
 source "$(dirname "${BASH_SOURCE[0]}")/install_root.sh"
 INSTALL_ROOT=""
-VERSION_ROOT=""     # petsc-<version>-complex in the install root (default_install_root, install_root.sh)
-[ -z "${PETSC_SLEPC_PREFIX:-}" ] || VERSION_ROOT=$(dirname "$PETSC_SLEPC_PREFIX")   # the loaded modulefile's
+INSTALLS=""         # <install root>/petsc-slepc: the loaded modulefile's, else default_install_root's
+[ -z "${PETSC_SLEPC_PREFIX:-}" ] || INSTALLS=$(dirname "$(dirname "$PETSC_SLEPC_PREFIX")")
 SOCLE_NAME=${PETSC_SLEPC_TOOLCHAIN:-socle7}
 OPENBLAS_PREFIX=""
 MKL_PREFIX=""
@@ -37,14 +37,14 @@ times each, on the same ranks, and compare the best of the repeats: MUMPS's anal
 (MatLUFactorSym), factorizations (MatLUFactorNum), solves (MatSolve) and the wall time; the
 solutions of both must agree. One thread per rank (OMP/MKL/OPENBLAS_NUM_THREADS=1). Needs
 python3 with numpy and mpi4py, and MKL's libraries: load the MKL install's modulefile first
-(petsc-slepc/socle7/mkl), each run puts its own install before it. Run on a compute node (salloc/sbatch).
+(petsc-slepc/socle7/<version>-complex-mkl), each run puts its own install before it. Run on a compute node (salloc/sbatch).
 
 Installs:
-  --openblas-prefix DIR  the OpenBLAS install (default: SOCLE_NAME-openblas in the directory
-                           of the loaded modulefile's install, else in
-                           INSTALL_ROOT/petsc-<version>-complex)
-  --mkl-prefix DIR       the MKL install (default: SOCLE_NAME-mkl, in the same directory)
-  --install-root DIR     (default: \$PETSC_SLEPC_INSTALL_ROOT, else \$HOME/Public/INSTALL)
+  --openblas-prefix DIR  the OpenBLAS install (default:
+                           INSTALL_ROOT/petsc-slepc/SOCLE_NAME/<version>-complex-openblas)
+  --mkl-prefix DIR       the MKL install (default: <version>-complex-mkl, there too)
+  --install-root DIR     (default: the loaded modulefile's, else
+                           \$PETSC_SLEPC_INSTALL_ROOT, else \$HOME/Public/INSTALL)
   --socle-name NAME      (default: $SOCLE_NAME)
   --env FILE             a file to source first (repeatable)
 
@@ -77,7 +77,7 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --openblas-prefix) need "$1" "${2:-}"; OPENBLAS_PREFIX=$2; shift 2 ;;
         --mkl-prefix)      need "$1" "${2:-}"; MKL_PREFIX=$2; shift 2 ;;
-        --install-root)    need "$1" "${2:-}"; INSTALL_ROOT=$2; VERSION_ROOT=""; shift 2 ;;
+        --install-root)    need "$1" "${2:-}"; INSTALL_ROOT=$2; INSTALLS=""; shift 2 ;;
         --socle-name)      need "$1" "${2:-}"; SOCLE_NAME=$2; shift 2 ;;
         --env)             need "$1" "${2:-}"; ENV_FILES+=("$2"); shift 2 ;;
         --np)              need "$1" "${2:-}"; NP=$2; shift 2 ;;
@@ -107,10 +107,12 @@ if [ -n "$MATRIX" ]; then
     case "$MATRIX" in /*) ;; *) MATRIX=$PWD/$MATRIX ;; esac
 fi
 if [ -z "$OPENBLAS_PREFIX" ] || [ -z "$MKL_PREFIX" ]; then
-    [ -n "$VERSION_ROOT" ] || VERSION_ROOT=$(default_install_root "$INSTALL_ROOT")
+    [ -n "$INSTALLS" ] || INSTALLS=$(default_install_root "$INSTALL_ROOT")
+    openblas=$(install_version openblas)
+    mkl=$(install_version mkl)
+    OPENBLAS_PREFIX=${OPENBLAS_PREFIX:-$INSTALLS/$SOCLE_NAME/$openblas}
+    MKL_PREFIX=${MKL_PREFIX:-$INSTALLS/$SOCLE_NAME/$mkl}
 fi
-OPENBLAS_PREFIX=${OPENBLAS_PREFIX:-$VERSION_ROOT/$SOCLE_NAME-openblas}
-MKL_PREFIX=${MKL_PREFIX:-$VERSION_ROOT/$SOCLE_NAME-mkl}
 case "$OUT" in /*) ;; *) OUT=$PWD/$OUT ;; esac
 
 echo "openblas:  $OPENBLAS_PREFIX"

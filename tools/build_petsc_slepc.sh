@@ -9,17 +9,14 @@ set -euo pipefail
 # ---- defaults: those of the loaded modulefile, if any ------------------------------------------
 BLAS=${PETSC_SLEPC_BLAS:-}
 SOCLE_NAME=${PETSC_SLEPC_TOOLCHAIN:-socle7}
-# The directory of the installs of this version of PETSc: the loaded modulefile's (deployed, not the
-# checkout's), else, looked for when it is needed, petsc-<version>-complex in the install root
-# (default_install_root, install_root.sh)
+# The directory of the installs, <install root>/petsc-slepc: the loaded modulefile's, else
+# default_install_root's (install_root.sh)
 # shellcheck source=tools/install_root.sh
 source "$(dirname "${BASH_SOURCE[0]}")/install_root.sh"
 INSTALL_ROOT=""
-VERSION_ROOT=""
+INSTALLS=""
 MODULE_PREFIX=${PETSC_SLEPC_PREFIX:-}
-if [ -n "$MODULE_PREFIX" ] && [ ! -e "$(dirname "$MODULE_PREFIX")/tools/build_petsc_slepc.sh" ]; then
-    VERSION_ROOT=$(dirname "$MODULE_PREFIX")
-fi
+[ -z "$MODULE_PREFIX" ] || INSTALLS=$(dirname "$(dirname "$MODULE_PREFIX")")
 PREFIX=""
 BUILD=""
 MAKE_NP=16
@@ -37,7 +34,7 @@ from external/petsc and external/slepc with this repository's CMake project, and
 into PREFIX, in the current environment. Deploy the modulefiles once, then load the variant to
 build, which gives the environment, the BLAS, the threads and the install directory:
   modulefiles/deploy.sh; module use <the directory it names>
-  module load petsc-slepc/socle7/mkl-threads
+  LOAD_MODE=build module load petsc-slepc/socle7/<version>-complex-mkl-threads
 
   --blas mkl|openblas    the BLAS/LAPACK (required without a modulefile)
                            mkl:      MKL's gfortran layer, sequential (mkl_gf_lp64,
@@ -53,11 +50,9 @@ build, which gives the environment, the BLAS, the threads and the install direct
                            (1: one rank per core; doc/threads.rst)
   --no-threads           sequential: mkl_sequential (or the OpenBLAS found), no OpenMP
   --prefix DIR           install directory; without it, asked (Enter: the default
-                           the loaded modulefile's, else
-                           INSTALL_ROOT/petsc-<version>-complex/SOCLE_NAME-BLAS,
+                           INSTALL_ROOT/petsc-slepc/SOCLE_NAME/<version>-complex-BLAS,
                            <version> that of external/petsc)
-  --install-root DIR     the parent of petsc-<version>-complex, in place of the
-                           loaded modulefile's directory (default:
+  --install-root DIR     (default: the loaded modulefile's, else
                            \$PETSC_SLEPC_INSTALL_ROOT, else \$HOME/Public/INSTALL)
   --socle-name NAME      name of the toolchain in the default prefix (default: $SOCLE_NAME)
   --build-dir DIR        CMake build directory (default: build-petsc-VARIANT in the
@@ -81,9 +76,9 @@ build, which gives the environment, the BLAS, the threads and the install direct
 Examples:
   $(basename "$0")                          # the variant of the loaded modulefile
   $(basename "$0") --blas openblas --prefix /path/to/petsc-openblas -j 32
-  $(basename "$0") --blas mkl --no-threads  # sequential (socle7-mkl)
+  $(basename "$0") --blas mkl --no-threads  # sequential (<version>-complex-mkl)
 
-Then, to use the install, its modulefile (the one loaded to build it) or:
+Then, to use the install, load its modulefile without LOAD_MODE, or:
   export PETSC_DIR=PREFIX PETSC_ARCH= SLEPC_DIR=PREFIX PYTHONPATH=PREFIX/lib:\$PYTHONPATH
 EOF
 }
@@ -97,8 +92,8 @@ while [ $# -gt 0 ]; do
         --blas=*)        BLAS=${1#*=}; shift ;;
         --prefix)        PREFIX=${2:?--prefix needs a directory}; shift 2 ;;
         --prefix=*)      PREFIX=${1#*=}; shift ;;
-        --install-root)  INSTALL_ROOT=${2:?--install-root needs a directory}; VERSION_ROOT=""; shift 2 ;;
-        --install-root=*) INSTALL_ROOT=${1#*=}; VERSION_ROOT=""; shift ;;
+        --install-root)  INSTALL_ROOT=${2:?--install-root needs a directory}; INSTALLS=""; shift 2 ;;
+        --install-root=*) INSTALL_ROOT=${1#*=}; INSTALLS=""; shift ;;
         --socle-name)    SOCLE_NAME=${2:?--socle-name needs a name}; shift 2 ;;
         --socle-name=*)  SOCLE_NAME=${1#*=}; shift ;;
         --threads)       THREADS=1; shift ;;
@@ -136,15 +131,9 @@ cd "$ROOT"
 variant=$BLAS
 [ "$THREADS" = 1 ] && variant=$BLAS-threads
 if [ -z "$PREFIX" ]; then
-    [ -n "$VERSION_ROOT" ] || VERSION_ROOT=$(default_install_root "$INSTALL_ROOT")
-    # the modulefiles of a former PETSc: its install would be overwritten with this one
-    if [[ "${VERSION_ROOT##*/}" =~ ^petsc-([0-9.]+)-complex$ ]]; then
-        former=${BASH_REMATCH[1]}
-        version=$(petsc_version) || die "no version of PETSc in external/petsc"
-        [ "$former" = "$version" ] || die "external/petsc is PETSc $version and the loaded modulefile is that" \
-            "of PETSc $former ($VERSION_ROOT): deploy the modulefiles for $version and load one, or give --prefix"
-    fi
-    PREFIX=$VERSION_ROOT/$SOCLE_NAME-$variant
+    [ -n "$INSTALLS" ] || INSTALLS=$(default_install_root "$INSTALL_ROOT")
+    version=$(install_version "$variant")
+    PREFIX=$INSTALLS/$SOCLE_NAME/$version
     if [ "$ASK" = 1 ] && [ -t 0 ]; then
         # -e: tab completion for paths, -r: backslashes as typed
         read -r -e -p "Install directory [default: $PREFIX]: " answer || true
@@ -173,7 +162,7 @@ if [ "$DRY_RUN" = 0 ]; then
         command -v "$tool" >/dev/null 2>&1 \
             || die "no $tool on the PATH: load the environment first (petsc-slepc/<arch>/<version>, see --help)"
     done
-    # The loaded modulefile puts its install on the paths: off them here, else the build could take
+    # Without LOAD_MODE=build, the modulefile puts its install on the paths: off them here, else the build could take
     # the libraries and Python packages of a former install
     for name in LD_LIBRARY_PATH PYTHONPATH PKG_CONFIG_PATH; do
         paths=:${!name:-}:
@@ -199,7 +188,7 @@ case "$BLAS" in
             layer=gnu_thread
         fi
         if [ "$DRY_RUN" = 0 ]; then
-            [ -n "${MKLROOT:-}" ] || die "MKLROOT is not set: load the MKL modules (petsc-slepc/$SOCLE_NAME/$variant) or export it"
+            [ -n "${MKLROOT:-}" ] || die "MKLROOT is not set: load the MKL modules (a petsc-slepc/$SOCLE_NAME/*-$variant) or export it"
             for lib in gf_lp64 $layer core scalapack_lp64 blacs_openmpi_lp64; do
                 ls "$MKLROOT"/lib/libmkl_"$lib".so* "$MKLROOT"/lib/intel64/libmkl_"$lib".so* >/dev/null 2>&1 \
                     || die "no libmkl_$lib.so under $MKLROOT/lib[/intel64]"
@@ -256,4 +245,5 @@ grep -E "^BLASLAPACK_LIB|^SCALAPACK_LIB|^PETSC_OPENMP|OPENMP" "$PREFIX/lib/petsc
 ldd "$PREFIX/lib/libpetsc.so" | grep -iE "mkl|openblas|scalapack" || true
 { [ -d "$PREFIX/lib/petsc4py" ] && [ -d "$PREFIX/lib/slepc4py" ]; } \
     || die "petsc4py or slepc4py missing in $PREFIX/lib"
-echo "done: export PETSC_DIR=$PREFIX PETSC_ARCH= SLEPC_DIR=$PREFIX PYTHONPATH=$PREFIX/lib:\$PYTHONPATH"
+echo "done: load its modulefile (without LOAD_MODE), or:"
+echo "  export PETSC_DIR=$PREFIX PETSC_ARCH= SLEPC_DIR=$PREFIX PYTHONPATH=$PREFIX/lib:\$PYTHONPATH"

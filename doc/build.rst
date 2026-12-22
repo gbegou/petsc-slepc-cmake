@@ -23,14 +23,14 @@ script's defaults (:ref:`modulefiles`):
 
 .. code-block:: bash
 
-   modulefiles/deploy.sh                             # once; asks where (Enter: default)
-   module use <install root>/petsc-3.25-complex/modulefiles
+   modulefiles/deploy.sh                    # once per version of PETSc; asks where
+   module use <install root>/petsc-slepc/modulefiles
    module purge
-   module load petsc-slepc/socle7/mkl-threads        # "not installed yet"
-   tools/build_petsc_slepc.sh -n                     # dry run: the settings and commands
-   tools/build_petsc_slepc.sh                        # asks for the directory (Enter: the module's)
-
-The module that is loaded then gives the new install, with nothing to deploy or load again.
+   LOAD_MODE=build module load petsc-slepc/socle7/3.25-complex-mkl-threads
+   tools/build_petsc_slepc.sh -n            # dry run: the settings and commands
+   tools/build_petsc_slepc.sh               # asks for the directory (Enter: the module's)
+   module purge
+   module load petsc-slepc/socle7/3.25-complex-mkl-threads     # to use the install
 
 Without modules, set the environment by hand (``MKLROOT`` for MKL) and give the BLAS:
 ``tools/build_petsc_slepc.sh --blas mkl``.
@@ -42,8 +42,8 @@ found are only read at a first configure), stops if CMake did not find the libra
 asked for, builds and installs PETSc then SLEPc, and prints the BLAS and ScaLAPACK that the
 install links. It stops too if petsc4py or slepc4py is missing from ``<prefix>/lib``. Any
 ``PETSC_DIR``, ``PETSC_ARCH`` and ``SLEPC_DIR`` of the environment are unset first: CMake would
-take that PETSc and build nothing. The install of the loaded modulefile is taken off the
-paths of the build, which could otherwise take the libraries of a former install.
+take that PETSc and build nothing. An install that is loaded is taken off the paths
+of the build, which could otherwise take its libraries.
 
 Options
 ~~~~~~~
@@ -60,16 +60,17 @@ Options
    found), no OpenMP. A threaded install runs one thread per rank as well as a sequential one
    when the thread variables are 1 (:doc:`threads`).
 ``--prefix DIR``
-   The install directory. Without it, the script asks. Enter takes the default: the directory of
-   the loaded modulefile, else ``INSTALL_ROOT/petsc-<version>-complex/SOCLE_NAME-<variant>``, with
-   ``<variant>`` the BLAS, followed by ``-threads`` when threaded. The script stops when the
-   loaded modulefile is that of another version of PETSc than ``external/petsc``. A relative directory is taken from where the script was started. An
+   The install directory. Without it, the script asks. Enter takes the default,
+   ``INSTALL_ROOT/petsc-slepc/SOCLE_NAME/<version>-complex-<variant>``: the version is that of
+   ``external/petsc``, and ``<variant>`` is the BLAS, followed by ``-threads`` when threaded. A
+   relative directory is taken from where the script was started. An
    existing PETSc there is overwritten, and the script says so.
 ``--install-root DIR``
-   The directory that holds ``petsc-<version>-complex``, itself the parent of the installs of
-   that version. Default: ``$PETSC_SLEPC_INSTALL_ROOT`` when that variable is set (a scratch or
-   shared filesystem where the home directory is small), else ``$HOME/Public/INSTALL``. The version
-   (3.25) is read in the pinned commit of ``external/petsc``, fetched if it is not there: a new
+   The directory that holds ``petsc-slepc``, itself the parent of all the installs. Default: the
+   one of the loaded modulefile, else ``$PETSC_SLEPC_INSTALL_ROOT`` when that variable is set (a
+   scratch or shared filesystem where the home directory is small), else
+   ``$HOME/Public/INSTALL``. The version in the install's name (3.25) is read in the
+   pinned commit of ``external/petsc``, fetched if it is not there: a new
    PETSc goes into a new directory. When the default comes from ``PETSC_SLEPC_INSTALL_ROOT``,
    the script says so, so that a variable set in a profile is not forgotten.
 ``--socle-name NAME``
@@ -121,28 +122,37 @@ same way: :ref:`cmake-downloads` lists the CMake side.
 Modulefiles
 -----------
 
-``petsc-slepc/<arch>/<version>`` is the module of the install ``<arch>-<version>``:
-the architecture is the toolchain (``socle7``), and the version is the variant, ``mkl-threads``,
-``mkl``, ``openblas-threads`` or ``openblas``. The same module builds and runs:
+The installs and their modulefiles are in one directory, whose ``modulefiles`` goes on the
+``MODULEPATH`` once:
 
-* it loads the toolchain, CMake and, for ``mkl*``, MKL's modules;
-* it gives the build script its defaults: ``PETSC_SLEPC_PREFIX`` (the install directory),
+.. code-block:: text
+
+   <install root>/petsc-slepc/
+     modulefiles/petsc-slepc/socle7/3.25-complex-mkl-threads    a module
+     socle7/3.25-complex-mkl-threads/                           its install
+
+A module is ``petsc-slepc/<arch>/<version>-complex-<variant>``: the architecture is the toolchain
+(``socle7``), the version that of PETSc, and the variant ``mkl-threads``, ``mkl``,
+``openblas-threads`` or ``openblas``. It
+
+* loads the toolchain, CMake and, for ``mkl*``, MKL's modules;
+* gives the build script its defaults: ``PETSC_SLEPC_PREFIX`` (the install directory),
   ``PETSC_SLEPC_TOOLCHAIN``, ``PETSC_SLEPC_BLAS`` and ``PETSC_SLEPC_THREADS``;
-* it sets the environment of the install (:ref:`using-an-install`), with one thread per MPI rank
+* sets the environment of the install (:ref:`using-an-install`), with one thread per MPI rank
   (:doc:`threads`).
 
-It does so whether the install exists or not, and says at the load when it is not there yet.
+``LOAD_MODE=build module load ...`` leaves the install out of the environment, to build it: a
+former install on the paths could be taken by the new build. Without it, the module does the same
+whether the install exists or not, and says at the load when it is not there yet.
 
 ``modulefiles/deploy.sh [DEST]`` copies the modulefiles into a directory, by default
-``<install root>/petsc-<version>-complex/modulefiles`` (the install root of the build script).
-The installs are next to that directory: a module finds its own from the place of its file. The modulefiles can be deployed
-before or after a build, and need it again only when they change. Loaded from the checkout,
-the modulefiles give the environment of the build, and the script then installs in its default
-directory. Each version of PETSc has its own modulefiles, so that a new one leaves the former
-as it was.
+``<install root>/petsc-slepc/modulefiles``, and names them after the version of
+``external/petsc``. A module finds its install from the place of its file, next to ``DEST``. Deploy
+them once per version of PETSc, before or after the build; those of the other versions are kept.
+The modulefiles of the checkout have no version, and do not load from there.
 
 Another toolchain is another directory next to ``socle7``: its ``.common`` lists the modules, and it
-holds one file per version, all the same.
+holds one file per variant, all the same.
 
 The modulefile of another project can load this one, in place of its own lists of MKL modules and
 PETSc variables. The project's compiler, when it is not the toolchain's, is loaded after it.

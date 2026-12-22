@@ -19,8 +19,8 @@ project can also embed this repository as a submodule to build PETSc with itself
 git clone https://github.com/gbegou/petsc-slepc-cmake.git
 cd petsc-slepc-cmake
 modulefiles/deploy.sh                        # asks where (Enter: next to the installs)
-module use <install root>/petsc-3.25-complex/modulefiles
-module load petsc-slepc/socle7/mkl-threads   # the toolchain, CMake, MKL, the install's paths
+module use <install root>/petsc-slepc/modulefiles
+LOAD_MODE=build module load petsc-slepc/socle7/3.25-complex-mkl-threads
 tools/build_petsc_slepc.sh -n                # dry run: the settings and the commands
 tools/build_petsc_slepc.sh                   # builds, installs where the module says
 ```
@@ -33,10 +33,10 @@ compute node.
 
 - `--blas mkl|openblas`: MKL's gfortran layer with MKL's ScaLAPACK and BLACS for
   Open MPI, or the OpenBLAS CMake finds with ScaLAPACK downloaded.
-- Threaded without a modulefile that says otherwise (`--with-openmp`, MKL's `mkl_gnu_thread`), into `socle7-<blas>-threads`;
-  `--no-threads` builds the sequential one into `socle7-<blas>`.
+- Threaded without a modulefile that says otherwise (`--with-openmp`, MKL's `mkl_gnu_thread`), into `<version>-complex-<blas>-threads`;
+  `--no-threads` builds the sequential one into `<version>-complex-<blas>`.
 - The default install directory is that of the loaded modulefile, else
-  `<install root>/petsc-<version>-complex/socle7-<blas>[-threads]`. The version is that of
+  `<install root>/petsc-slepc/socle7/<version>-complex-<blas>[-threads]`. The version is that of
   `external/petsc`, and the install root is `$PETSC_SLEPC_INSTALL_ROOT` (set it to a scratch or
   shared filesystem where the home directory is small), else `$HOME/Public/INSTALL`. `--prefix`
   gives another directory.
@@ -54,11 +54,11 @@ compute node.
   (github.com) are still downloaded.
 
 The install holds the libraries, the headers and, in `<prefix>/lib`, petsc4py and slepc4py. To
-use it, load its modulefile, the one that built it:
+use it, load its modulefile, without `LOAD_MODE`:
 
 ```bash
-module use <install root>/petsc-3.25-complex/modulefiles
-module load petsc-slepc/socle7/mkl-threads
+module use <install root>/petsc-slepc/modulefiles
+module load petsc-slepc/socle7/3.25-complex-mkl-threads
 ```
 
 or set the variables by hand:

@@ -1,29 +1,40 @@
 #%Module######################################################################
 # ========= setup environment
-#   petsc-slepc/<arch>/<version>, the version being the variant: <blas>[-threads]. Sourced by the
-#   architecture's .common, itself sourced by the version's modulefile: the three files are one
-#   module, undone whole at the unload.
+#   petsc-slepc/<arch>/<version>, with <version> = <PETSc version>-complex-<blas>[-threads]. Sourced
+#   by the architecture's .common, itself sourced by the version's modulefile: the three files are
+#   one module, undone whole at the unload.
 #
 #   The CURRENT_MODULE_* are Tcl variables, not environment variables: another project's
 #   modulefile can load this module, and its own CURRENT_MODULE_* are left alone.
 #
-#   The same module builds PETSc and SLEPc (tools/build_petsc_slepc.sh, which installs in
-#   PETSC_SLEPC_PREFIX) and runs with them: load it before the install exists, then use it.
+#   LOAD_MODE=build: what builds the install (tools/build_petsc_slepc.sh, which installs in
+#   PETSC_SLEPC_PREFIX), without the install itself on the paths.
 set COMMON_DIR [file dirname [file normalize [info script]]]
 set project    [file tail $COMMON_DIR]
 set ROOT       [file normalize $COMMON_DIR/../..]
 set ARCH       $CURRENT_MODULE_ARCH
 set VERSION    $CURRENT_MODULE_VERSION
-set PREFIX     $ROOT/$ARCH-$VERSION
-set BLAS       [lindex [split $VERSION "-"] 0]
-set THREADS    [string match "*-threads" $VERSION]
+if {![regexp {^[0-9.]+-complex-([a-z]+)(-threads)?$} $VERSION -> BLAS threads]} {
+    error "$VERSION is not <PETSc version>-complex-<blas>: deploy the modulefiles first (modulefiles/deploy.sh)"
+}
+set THREADS    [expr {$threads ne ""}]
+set PREFIX     $ROOT/$ARCH/$VERSION
 
-module-whatis "PETSc and SLEPc (complex scalars), $VERSION, on $ARCH"
+module-whatis "PETSc and SLEPc $VERSION, on $ARCH"
 proc ModulesHelp {} {
     global VERSION ARCH PREFIX
-    puts stderr "PETSc and SLEPc (complex scalars, petsc4py, slepc4py, MUMPS), $VERSION, on $ARCH."
+    puts stderr "PETSc and SLEPc (petsc4py, slepc4py, MUMPS) $VERSION, on $ARCH."
     puts stderr "Install: $PREFIX (built with petsc-slepc-cmake's tools/build_petsc_slepc.sh)."
 }
+
+# The mode of the load, recorded for the unload
+set LOAD_MODE "run"
+if {[module-info mode unload]} {
+    if {[info exists env(PETSC_SLEPC_LOAD_MODE)]} { set LOAD_MODE $env(PETSC_SLEPC_LOAD_MODE) }
+} elseif {[info exists env(LOAD_MODE)] && $env(LOAD_MODE) eq "build"} {
+    set LOAD_MODE "build"
+}
+setenv PETSC_SLEPC_LOAD_MODE $LOAD_MODE
 
 # One variant at a time
 conflict $project
@@ -40,12 +51,14 @@ setenv PETSC_SLEPC_THREADS   $THREADS
 
 # ---- the install: for a project's CMake (PETSC_ARCH is empty, an install made with --prefix has
 #      no architecture directory), and for the runs
-setenv PETSC_DIR  $PREFIX
-setenv PETSC_ARCH ""
-setenv SLEPC_DIR  $PREFIX
-prepend-path PKG_CONFIG_PATH $PREFIX/lib/pkgconfig
-prepend-path PYTHONPATH      $PREFIX/lib
-prepend-path LD_LIBRARY_PATH $PREFIX/lib
+if {$LOAD_MODE ne "build"} {
+    setenv PETSC_DIR  $PREFIX
+    setenv PETSC_ARCH ""
+    setenv SLEPC_DIR  $PREFIX
+    prepend-path PKG_CONFIG_PATH $PREFIX/lib/pkgconfig
+    prepend-path PYTHONPATH      $PREFIX/lib
+    prepend-path LD_LIBRARY_PATH $PREFIX/lib
+}
 
 # ---- one thread per MPI rank: unset, a threaded BLAS starts as many threads as cores in every
 #      rank. Several threads per rank: set them after the load
@@ -70,6 +83,9 @@ if {[module-info mode load]} {
     puts stderr "  -  version..... $VERSION"
     puts stderr "  -  arch........ $ARCH"
     puts stderr "  -  install..... $PREFIX"
+    if {$LOAD_MODE eq "build"} {
+        puts stderr "  -  mode........ build (the install is not on the paths)"
+    }
     set petsc [header_version $PREFIX/include/petscversion.h PETSC]
     set slepc [header_version $PREFIX/include/slepcversion.h SLEPC]
     if {$petsc ne "" && $slepc ne ""} {

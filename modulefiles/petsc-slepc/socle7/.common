@@ -6,7 +6,7 @@ set CURRENT_MODULE_DEPENDS {
     cmake/3.29.3
 }
 # MKL alone (MKLROOT), not the intel module: CMake would find its Intel MPI
-if {[string match "mkl*" $CURRENT_MODULE_VERSION]} {
+if {[string match "*-mkl*" $CURRENT_MODULE_VERSION]} {
     lappend CURRENT_MODULE_DEPENDS \
         intel/25.1.0-src/tbb \
         intel/25.1.0-src/compiler-rt \

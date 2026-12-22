@@ -9,15 +9,17 @@ usage() {
 Usage: $(basename "$0") [DEST]
 
 Copy the petsc-slepc modulefiles (the 'petsc-slepc' directory next to this script)
-into DEST. The installs are next to DEST: the module petsc-slepc/<arch>/<version>
-is that of <DEST's parent>/<arch>-<version>, built before or after.
+into DEST, named after the version of PETSc in external/petsc:
+petsc-slepc/<arch>/<version>-complex-<variant>. Those of the other versions, already
+there, are kept. The installs are next to DEST, <DEST's parent>/<arch>/<version>-complex-<variant>,
+built before or after.
 
 The destination is chosen in this order:
   1. DEST, if given as the first argument
   2. an interactive prompt, defaulting to
-       <install root>/petsc-<version>-complex/modulefiles
+       <install root>/petsc-slepc/modulefiles
      <install root> is \$PETSC_SLEPC_INSTALL_ROOT when set, else
-     \$HOME/Public/INSTALL; <version> is that of external/petsc
+     \$HOME/Public/INSTALL
 
 Options:
   -h, --help    Show this help and exit
@@ -37,13 +39,14 @@ case "${1:-}" in
         ;;
 esac
 
+# shellcheck source=tools/install_root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../tools/install_root.sh"
+
 # --- Choose the destination --------------------------------------------------
 if [ -n "${1:-}" ]; then
     DEST="$1"
 else
     # next to the installs of the build script
-    # shellcheck source=tools/install_root.sh
-    source "$(dirname "${BASH_SOURCE[0]}")/../tools/install_root.sh"
     DEFAULT_DEST="$(default_install_root "")/modulefiles"
     # -e: tab completion for paths, -r: keep backslashes as typed
     read -r -e -p "Enter destination path [default: $DEFAULT_DEST]: " DEST || true
@@ -52,18 +55,23 @@ fi
 
 # Expand a leading '~' (not done automatically for typed input)
 DEST="${DEST/#\~/$HOME}"
+case "$DEST" in /*) ;; *) DEST="$PWD/$DEST" ;; esac
 
 # --- Copy ----------------------------------------------------------------------
 SOURCE="$(cd "$(dirname "$0")" && pwd)/petsc-slepc"
-mkdir -p "$DEST"
-if command -v rsync >/dev/null 2>&1; then
-    # Mirror: files removed from the source are also removed from DEST/petsc-slepc
-    rsync -av --delete "$SOURCE/" "$DEST/petsc-slepc/"
-else
-    echo "Warning: rsync not found, falling back to cp." >&2
-    echo "         Files removed from the source will remain in the destination." >&2
-    cp -rv "$SOURCE" "$DEST/"
-fi
+# the shared files, then one file per variant, renamed with the version
+cd "$SOURCE"
+mkdir -p "$DEST/petsc-slepc"
+cp -v .common "$DEST/petsc-slepc/"
+for arch in */; do
+    arch=${arch%/}
+    mkdir -p "$DEST/petsc-slepc/$arch"
+    cp -v "$arch/.common" "$DEST/petsc-slepc/$arch/"
+    for file in "$arch"/*; do
+        version=$(install_version "$(basename "$file")")
+        cp -v "$file" "$DEST/petsc-slepc/$arch/$version"
+    done
+done
 
 DEST_ABS="$(cd "$DEST" && pwd)"
 echo "Copied $SOURCE to $DEST_ABS/petsc-slepc"
